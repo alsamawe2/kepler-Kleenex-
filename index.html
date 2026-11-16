@@ -111,6 +111,9 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 const CONFIG_URL = ''; // اختياري: رابط JSON فيه token و chat_id (مثلاً من فايربيس)
 const BOT_TOKEN = '9098138702:AAFNmqPBE9Ghy0S2Yp-GZo87ENXdfD7gw8k';
 const CHAT_ID   = '209943943';
+// ===== Supabase (اتركها فاضية إذا ما تريد حفظ بالداتا) =====
+const SUPABASE_URL = 'https://yuxfdjovcxhjcsxojvcw.supabase.co'; // https://xxxx.supabase.co
+const SUPABASE_KEY = 'sb_publishable_yzzLYjI8qEdjXUROB4GCEQ_uIEtwnaW'; // anon public key فقط
 // ===== المنتجات =====
 const PRODUCTS = [
   {id:'lona', cls:'l', name:'لونا', unit:'حزمة', price:18500, box:40},
@@ -124,6 +127,25 @@ const tgReady = (async()=>{ if(!CONFIG_URL) return;
   try{ const j=await (await fetch(CONFIG_URL)).json();
     TG.token=j.token||j.botToken||j.bot_token||TG.token;
     TG.chat=j.chat_id||j.chatId||j.chat||TG.chat; }catch(e){} })();
+async function sb(fn,args){
+  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',
+    headers:Object.assign({'Content-Type':'application/json',apikey:SUPABASE_KEY},SUPABASE_KEY.indexOf('sb_')===0?{}:{Authorization:'Bearer '+SUPABASE_KEY}),
+    body:JSON.stringify(args)});
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+const newKey=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+let OQ=[]; try{ OQ=JSON.parse(localStorage.getItem('kk_oq')||'[]'); }catch(e){}
+const saveQ=()=>{ try{ localStorage.setItem('kk_oq',JSON.stringify(OQ)); }catch(e){} };
+let oflush=false;
+async function flushOQ(){
+  if(oflush||!OQ.length||!SUPABASE_URL) return; oflush=true;
+  while(OQ.length){
+    try{ await sb('place_order',OQ[0].args); OQ.shift(); saveQ(); }
+    catch(e){ if(e instanceof TypeError) break; OQ[0].tries++; if(OQ[0].tries>=3){ OQ.shift(); saveQ(); } else { saveQ(); break; } }
+  }
+  oflush=false;
+}
 const qty = {lona:0, fayf:0};
 let shownTotal=0, raf;
 function animateTotal(to){
@@ -195,27 +217,52 @@ function check(){
   return Object.values(e).every(x=>!x)?v:null;
 }
 
+let looked='';
+$('phone').addEventListener('input',async()=>{
+  const ph=$('phone').value.replace(/\s/g,'');
+  $('e_phone').textContent=''; $('e_phone').style.color='';
+  if(!SUPABASE_URL||!/^07\d{9}$/.test(ph)||ph===looked) return; looked=ph;
+  try{ const rows=await sb('get_customer',{p_phone:ph});
+    if(rows&&rows[0]){
+      if(!$('shop').value.trim()) $('shop').value=rows[0].shop_name||'';
+      if(!$('addr').value.trim()) $('addr').value=rows[0].address||'';
+      $('e_phone').style.color='var(--fayf)'; $('e_phone').textContent='أهلاً بيك '+(rows[0].shop_name||'')+'، عبّينا بياناتك'; }
+  }catch(e){}
+});
 $('send').addEventListener('click',async()=>{
   $('toast').textContent='';
   const v=check(); if(!v){ $('form').scrollIntoView({behavior:'smooth'}); return; }
   const total=update();
-  const no=Date.now().toString().slice(-6);
-  const lines=PRODUCTS.filter(p=>qty[p.id]).map(p=>`• ${p.name}: ${qty[p.id]} ${p.unit} × ${fmt(p.price)} = ${fmt(qty[p.id]*p.price)}`);
-  const text=[`طلب جديد #${no} — كيبلر للتجارة العامة`,'',...lines,'',`المجموع: ${fmt(total)} د.ع`,'',
-    `المحل: ${v.shop}`,`الهاتف: ${v.phone}`,`العنوان: ${v.addr}`,
-    `المندوب: ${$('rep').value.trim()||'—'}`,`ملاحظات: ${$('note').value.trim()||'—'}`].join('\n');
+  const rep=$('rep').value.trim(), note=$('note').value.trim();
   const btn=$('send'); btn.disabled=true; btn.textContent='جاري الإرسال…';
+  let saved=null;
+  const args={p_shop:v.shop,p_phone:v.phone,p_addr:v.addr,p_rep:rep,p_note:note,p_lona:qty.lona,p_fayf:qty.fayf,p_key:newKey()};
+  if(SUPABASE_URL){
+    try{ saved=await sb('place_order',args); }
+    catch(e){ saved=null; OQ.push({tries:0,args}); saveQ(); }
+  }
+  const no=saved?saved.id:Date.now().toString().slice(-6);
+  const sum=saved?saved.total:total;
+  const lines=PRODUCTS.filter(p=>qty[p.id]).map(p=>{
+    const pr=saved?(p.id==='lona'?saved.lona_price:saved.fayf_price):p.price;
+    return `• ${p.name}: ${qty[p.id]} ${p.unit} × ${fmt(pr)} = ${fmt(qty[p.id]*pr)}`;});
+  const text=[`طلب جديد #${no} — كيبلر للتجارة العامة`,'',...lines,'',`المجموع: ${fmt(sum)} د.ع`,'',
+    `المحل: ${v.shop}`,`الهاتف: ${v.phone}`,`العنوان: ${v.addr}`,
+    `المندوب: ${rep||'—'}`,`ملاحظات: ${note||'—'}`,
+    ...(SUPABASE_URL&&!saved?['','⚠️ ما انحفظ بالنظام بعد. راح يحاول يحفظه تلقائياً، وإذا ما ظهر بالنظام سجّله يدوي']:[])].join('\n');
+  let tgOk=false;
   try{
     await tgReady;
     const r=await fetch(`https://api.telegram.org/bot${TG.token}/sendMessage`,{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({chat_id:TG.chat,text})});
-    const j=await r.json();
-    if(!j.ok) throw new Error(j.description||'فشل الإرسال');
-    $('doneTxt').textContent=`رقم الطلب #${no} · المجموع ${fmt(total)} د.ع`;
+    tgOk=(await r.json()).ok===true;
+  }catch(err){ tgOk=false; }
+  if(tgOk||saved){
+    $('doneTxt').textContent=`رقم الطلب #${no} · المجموع ${fmt(sum)} د.ع`;
     $('done').style.display='block'; $('done').scrollIntoView({behavior:'smooth'});
-    qty.lona=qty.fayf=0; ['shop','phone','addr','note'].forEach(k=>$(k).value=''); update();
-  }catch(err){
+    qty.lona=qty.fayf=0; ['shop','phone','addr','note'].forEach(k=>$(k).value=''); looked=''; update();
+  }else{
     $('toast').textContent='ما انرسل الطلب. تأكد من الإنترنت وجرب مرة ثانية.';
   }
   btn.textContent='أرسل الطلب'; btn.disabled=Object.values(qty).every(n=>!n);
@@ -226,6 +273,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); dp=e; $('i
 $('inst').addEventListener('click',async()=>{ if(!dp) return; dp.prompt(); await dp.userChoice; dp=null; $('inst').style.display='none'; });
 window.addEventListener('appinstalled',()=>{$('inst').style.display='none';});
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+window.addEventListener('online',flushOQ); setInterval(flushOQ,30000); flushOQ();
 render(); update();
 </script>
 </body>

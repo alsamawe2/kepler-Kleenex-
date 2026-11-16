@@ -1,4 +1,4 @@
-const V = 'kepler-kleenex-v1';
+const V = 'kepler-kleenex-v2';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => {
@@ -11,8 +11,10 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(V).then(x => x.put('index.html', c)); return r; })
-      .catch(() => caches.match('index.html')));
+    const home = url.pathname.endsWith('/') || url.pathname.endsWith('index.html');
+    const key = home ? 'index.html' : req;
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(key, c)); } return r; })
+      .catch(() => caches.match(key).then(h => h || caches.match('index.html'))));
     return;
   }
   if (url.origin === location.origin || FONTS.includes(url.hostname)) {

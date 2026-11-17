@@ -27,6 +27,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 input:focus,select:focus,textarea:focus{outline:0;border-color:var(--blue)}
 .login{max-width:380px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
 .login h1{font-size:22px;margin-bottom:14px}.login input{margin-bottom:10px}
+.links{margin-top:14px;font-size:14px;text-align:center}
 .err{color:var(--red);font-size:13px;min-height:20px;margin-top:6px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 6px}
 .sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -61,12 +62,25 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 <body>
 <div class="wrap">
 <div class="login" id="login" hidden>
-  <h1>دخول المندوب</h1>
-  <input id="em" type="email" placeholder="الإيميل" autocomplete="username">
-  <input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password">
+  <h1 id="lt">دخول المندوب</h1>
+  <div id="f_log">
+    <input id="em" placeholder="رقم الهاتف أو الإيميل" autocomplete="username">
+    <input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password">
+  </div>
+  <div id="f_reg" hidden>
+    <input id="r_name" placeholder="الاسم الكامل" autocomplete="name">
+    <input id="r_phone" type="tel" inputmode="numeric" placeholder="رقم الهاتف 07xxxxxxxxx" autocomplete="tel">
+    <input id="r_em" type="email" placeholder="الإيميل (للاستعادة)" autocomplete="email">
+    <input id="r_pw" type="password" placeholder="كلمة السر (8 خانات أو أكثر)" autocomplete="new-password">
+  </div>
+  <div id="f_rec" hidden><input id="rc_em" placeholder="رقم الهاتف أو الإيميل المسجل"></div>
+  <div id="f_new" hidden><input id="np" type="password" placeholder="كلمة السر الجديدة (8 خانات أو أكثر)" autocomplete="new-password"></div>
   <button class="btn pri" id="go" style="width:100%">دخول</button>
   <div class="err" id="lerr"></div>
+  <div class="links"><a href="#" data-m="reg">تسجيل مندوب جديد</a> · <a href="#" data-m="rec">نسيت كلمة السر؟</a> · <a href="#" data-m="log">دخول</a></div>
 </div>
+<div class="login" id="pend" hidden><h1>بانتظار الموافقة</h1><p class="mute">استلمنا طلبك. تكدر تدخل لما توافق عليك الإدارة.</p>
+  <button class="btn" id="pref" style="width:100%;margin-top:12px">تحديث</button><button class="btn" id="pout" style="width:100%;margin-top:8px">خروج</button></div>
 <div id="app" hidden>
   <div class="top"><div><h1 id="who">مندوب كيبلر</h1><small id="today"></small></div><button class="btn" id="out">خروج</button></div>
   <div class="q" id="qbar" hidden></div>
@@ -140,7 +154,7 @@ async function api(path,opt){
   const t=await r.text(); return t?JSON.parse(t):null;
 }
 const rpc=(fn,a)=>api('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(a)});
-function logout(){ S=null; localStorage.removeItem('kk_rep_sess'); $('app').hidden=true; $('nav').hidden=true; $('login').hidden=false; }
+function logout(){ S=null; me=null; localStorage.removeItem('kk_rep_sess'); $('app').hidden=true; $('nav').hidden=true; $('pend').hidden=true; $('login').hidden=false; setMode('log'); }
 function toast(t,bad){ const x=$('toast'); x.textContent=t; x.className='toast'+(bad?' bad':''); x.hidden=false; setTimeout(()=>x.hidden=true,2600); }
 
 const isToday=d=>new Date(d).toDateString()===new Date().toDateString();
@@ -158,7 +172,9 @@ async function load(){
       api('/rest/v1/visits?select=*&created_at=gte.'+t0.toISOString()+'&order=created_at'),
       rpc('rep_products',{})]);
     me=m[0];
-    if(!me){ $('gerr').textContent='حسابك غير مفعّل كمندوب. كلم الإدارة.'; return; }
+    if(!me){ $('gerr').textContent='هذا الحساب مو مسجل كمندوب. سجّل مندوب جديد.'; return; }
+    if(!me.active){ $('login').hidden=true; $('app').hidden=true; $('nav').hidden=true; $('pend').hidden=false; return; }
+    $('pend').hidden=true;
     shops=sh; orders=od; visits=vs; prods=pr;
     $('login').hidden=true; $('app').hidden=false; $('nav').hidden=false;
     $('who').textContent=me.name; $('today').textContent=DAYS[new Date().getDay()]+' · '+new Date().toLocaleDateString('en-GB');
@@ -312,15 +328,57 @@ $('nav').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; tab=b.d
   [...$('nav').children].forEach(x=>x.classList.toggle('on',x===b));
   $('v_today').hidden=tab!=='today'; $('v_shops').hidden=tab!=='shops'; $('v_orders').hidden=tab!=='orders'; draw(); };
 $('sq').oninput=drawShops;
-$('go').onclick=async()=>{ $('lerr').textContent='';
-  try{ await auth({email:$('em').value.trim(),password:$('pw').value},'password'); $('pw').value=''; await load(); }
-  catch(e){ $('lerr').textContent=e.message; } };
+let mode='log', recTok='', recErr='';
+const hp=new URLSearchParams(location.hash.replace(/^#/,''));
+if(hp.get('type')==='recovery'&&hp.get('access_token')) recTok=hp.get('access_token'); else if(hp.get('error')) recErr='الرابط غير صالح أو انتهى. اطلب رابط جديد.';
+function setMode(m){ mode=m;
+  const T={log:['دخول المندوب','دخول'],reg:['تسجيل مندوب جديد','إرسال طلب التسجيل'],rec:['استعادة كلمة السر','أرسل رابط الاستعادة'],new:['كلمة سر جديدة','حفظ كلمة السر']};
+  $('lt').textContent=T[m][0]; $('go').textContent=T[m][1];
+  $('f_log').hidden=m!=='log'; $('f_reg').hidden=m!=='reg'; $('f_rec').hidden=m!=='rec'; $('f_new').hidden=m!=='new';
+  $('lerr').textContent=''; $('lerr').style.color=''; document.querySelector('.links').hidden=(m==='new'); }
+async function anon(fn,args){
+  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'Content-Type':'application/json',apikey:SUPABASE_KEY},SUPABASE_KEY.indexOf('sb_')===0?{}:{Authorization:'Bearer '+SUPABASE_KEY}),body:JSON.stringify(args)});
+  if(!r.ok) throw new Error(await r.text()); return r.json();
+}
+async function toEmail(v){ v=v.replace(/\s/g,'');
+  if(/^07\d{9}$/.test(v)){ const e=await anon('login_email',{p_phone:v}); if(!e) throw new Error('الرقم غير مسجل'); return e; }
+  return v.toLowerCase(); }
+document.addEventListener('click',e=>{ const a=e.target.closest('[data-m]'); if(a){ e.preventDefault(); setMode(a.dataset.m); } });
+$('go').onclick=async()=>{
+  const L=$('lerr'); L.textContent=''; L.style.color=''; $('go').disabled=true;
+  try{
+    if(mode==='log'){
+      const email=await toEmail($('em').value); await auth({email,password:$('pw').value},'password'); $('pw').value=''; await load();
+    }else if(mode==='reg'){
+      const name=$('r_name').value.trim(), phone=$('r_phone').value.replace(/\s/g,''), email=$('r_em').value.trim().toLowerCase(), pw=$('r_pw').value;
+      if(name.length<3||!/^07\d{9}$/.test(phone)||!/^\S+@\S+\.\S+$/.test(email)||pw.length<8) throw new Error('عبّي كل الخانات: اسم، رقم 11 خانة يبدأ بـ07، إيميل صحيح، وكلمة سر 8 خانات أو أكثر');
+      const r=await fetch(SUPABASE_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,data:{name,phone}})});
+      const j=await r.json().catch(()=>({})), js=JSON.stringify(j);
+      if(!r.ok) throw new Error(/registered|exists/i.test(js)?'الإيميل مسجل مسبقاً، سجّل دخول':/password/i.test(js)?'كلمة السر ضعيفة':/disabled|not allowed/i.test(js)?'التسجيل مغلق حالياً. كلم الإدارة.':'ما تم التسجيل، جرب مرة ثانية');
+      if(j.access_token){ S={access_token:j.access_token,refresh_token:j.refresh_token}; localStorage.setItem('kk_rep_sess',JSON.stringify(S)); await load(); }
+      else { setMode('log'); L.style.color='var(--green)'; L.textContent='تم التسجيل. فعّل الإيميل من الرسالة اللي وصلتك، وبعدها سجّل دخول وانتظر موافقة الإدارة.'; }
+    }else if(mode==='rec'){
+      const email=await toEmail($('rc_em').value);
+      const r=await fetch(SUPABASE_URL+'/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email})});
+      if(!r.ok) throw new Error('ما انرسلت الرسالة. جرب بعد شوي.');
+      L.style.color='var(--green)'; L.textContent='إذا الإيميل مسجل، راح توصلك رسالة فيها رابط الاستعادة.';
+    }else if(mode==='new'){
+      if($('np').value.length<8) throw new Error('كلمة السر 8 خانات أو أكثر');
+      const r=await fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+recTok,'Content-Type':'application/json'},body:JSON.stringify({password:$('np').value})});
+      if(!r.ok) throw new Error('ما انغيرت كلمة السر. الرابط ممكن انتهى، اطلب رابط جديد.');
+      recTok=''; history.replaceState(null,'',location.pathname); $('np').value=''; setMode('log'); L.style.color='var(--green)'; L.textContent='انغيرت كلمة السر. سجّل دخول.';
+    }
+  }catch(e){ L.style.color=''; L.textContent=e.message||'صار خطأ'; }
+  $('go').disabled=false;
+};
+$('pref').onclick=()=>load(); $('pout').onclick=logout;
 $('out').onclick=logout;
 window.addEventListener('online',()=>{ flush(); load(); });
 setInterval(()=>{ if(S&&me&&!document.hidden){ flush(); } },30000);
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(!SUPABASE_URL||!SUPABASE_KEY){ $('login').hidden=false; $('lerr').textContent='التطبيق غير مربوط بعد: حط SUPABASE_URL و SUPABASE_KEY بأول كود الملف، بعد ما تشغّل ملف supabase.sql.'; }
-else if(S){ load(); } else { $('login').hidden=false; }
+else if(recTok){ $('login').hidden=false; setMode('new'); }
+else if(S){ load(); } else { $('login').hidden=false; setMode('log'); if(recErr){ setMode('rec'); $('lerr').textContent=recErr; } }
 </script>
 </body>
 </html>

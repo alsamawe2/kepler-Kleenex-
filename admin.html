@@ -97,11 +97,12 @@ body{background:radial-gradient(800px 360px at 50% -60px,#16233a,transparent),va
   </div>
   <div id="p_orders" hidden><div class="chips" id="chips"></div><div id="olist"></div></div>
   <div id="p_reps" hidden>
+    <div class="box" id="rpendbox" hidden><h2>طلبات تسجيل بانتظار موافقتك</h2><div id="rpend"></div></div>
     <div class="box"><h2>الشهر</h2><input id="mon" type="month"></div>
     <div class="box" id="rstat"></div>
     <div class="box"><h2>إضافة / تعديل مندوب</h2>
       <div class="row"><input id="rn" placeholder="اسم المندوب"><input id="rc" type="number" inputmode="numeric" placeholder="العمولة للحزمة" value="500"></div>
-      <div class="row"><input id="re" type="email" placeholder="إيميل دخوله (نفس إيميل حسابه بـ Supabase)"><input id="rt" type="number" inputmode="numeric" placeholder="الهدف الشهري" value="1000"></div>
+      <div class="row"><input id="re" placeholder="الإيميل (للعرض)" disabled><input id="rt" type="number" inputmode="numeric" placeholder="الهدف الشهري" value="1000"></div>
       <button class="btn pri" id="rsave" style="width:100%">حفظ</button><div class="err" id="rerr"></div><div id="rlist" style="margin-top:8px"></div></div>
   </div>
   <div id="p_fin" hidden>
@@ -225,7 +226,9 @@ function drawOrders(){
 const tg=n=>{const r=D.reps.find(x=>x.name===n); return r?r.target:0;};
 const vToday=n=>{ const r=D.reps.find(x=>x.name===n); return r?D.visits.filter(v=>v.rep_id===r.id&&isToday(v.created_at)).length:0; };
 function drawReps(){
-  $('rlist').innerHTML=D.reps.map(r=>`<div class="r1" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(r.name)}</b> <span class="mute">${esc(r.email||'بدون إيميل')} · ${r.commission} · هدف ${r.target||1000}${r.active?'':' · معطّل'}</span></div><div><button class="btn" data-redit="${r.id}">تعديل</button> <button class="btn" data-ract="${r.id}" data-act="${r.active?0:1}">${r.active?'تعطيل':'تفعيل'}</button></div></div>`).join('');
+  const pend=D.reps.filter(r=>!r.approved); $('rpendbox').hidden=!pend.length;
+  $('rpend').innerHTML=pend.map(r=>`<div class="oc" style="border-inline-start-color:var(--amber)"><div class="r1"><b>${esc(r.name)}</b><span class="tag">جديد</span></div><div><a href="tel:${esc(r.phone||'')}">${esc(r.phone||'بدون رقم')}</a> · ${esc(r.email||'')}</div><div class="acts"><button class="btn pri" data-ok="${r.id}">موافقة</button><button class="btn" data-no="${r.id}">رفض</button></div></div>`).join('');
+  $('rlist').innerHTML=D.reps.filter(r=>r.approved).map(r=>`<div class="r1" style="padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(r.name)}</b> <span class="mute">${esc(r.phone||'—')} · ${esc(r.email||'—')} · ${r.commission} · هدف ${r.target||1000}${r.active?'':' · معطّل'}</span></div><div><button class="btn" data-redit="${r.id}">تعديل</button> <button class="btn" data-ract="${r.id}" data-act="${r.active?0:1}">${r.active?'تعطيل':'تفعيل'}</button></div></div>`).join('');
   const m=$('mon').value;
   const ym=d=>{const x=new Date(d); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');};
   const inM=D.orders.filter(o=>ym(o.created_at)===m);
@@ -345,6 +348,12 @@ $('exp').onclick=()=>{
   a.download='sales_'+($('sf').value||'all')+'_'+($('st').value||'all')+'.csv'; a.click();
 };
 ['sf','st','srep','sstat'].forEach(i=>$(i).onchange=drawSales); $('sq2').oninput=drawSales;
+$('rpend').onclick=async e=>{ const b=e.target.closest('button'); if(!b) return;
+  try{
+    if(b.dataset.ok) await api('/rest/v1/reps?id=eq.'+b.dataset.ok,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:true,approved:true})});
+    else if(b.dataset.no){ if(!confirm('رفض الطلب وحذفه؟')) return; await api('/rest/v1/reps?id=eq.'+b.dataset.no,{method:'DELETE',headers:{Prefer:'return=minimal'}}); }
+    await load();
+  }catch(err){ $('rerr').textContent='ما تم الإجراء، جرب مرة ثانية'; } };
 $('rlist').onclick=async e=>{ const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.redit){ const r=D.reps.find(x=>x.id===Number(b.dataset.redit)); $('rn').value=r.name; $('rc').value=r.commission; $('re').value=r.email||''; $('rt').value=r.target||1000; $('rn').scrollIntoView({behavior:'smooth'}); }
   if(b.dataset.ract){ try{ await api('/rest/v1/reps?id=eq.'+b.dataset.ract,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:b.dataset.act==='1'})}); await load(); }catch(err){ $('rerr').textContent='ما تغيّرت الحالة'; } } };
@@ -369,9 +378,10 @@ function drawHome(){
   const debts=D.customers.reduce((a,c)=>a+Math.max(0,bal(c.id)),0);
   const stale=D.customers.filter(c=>c.active&&!D.orders.some(o=>o.customer_id===c.id&&o.status!=='canceled'&&Date.now()-new Date(o.created_at)<14*864e5)).length;
   const td=D.orders.filter(o=>isToday(o.created_at)&&o.status!=='canceled').reduce((a,o)=>a+o.total,0);
-  const T=[['orders','#f2b84b',nNew+' جديد'],['shops','#4f8cff',D.customers.length+' محل'],['reps','#b08cff',D.reps.filter(r=>r.active).length+' مندوب'],['sales','#2fd392',fmt(td)+' اليوم'],['fin','#ff8a5c','ديون '+fmt(debts)]];
+  const pendN=D.reps.filter(r=>!r.approved).length;
+  const T=[['orders','#f2b84b',nNew+' جديد'],['shops','#4f8cff',D.customers.length+' محل'],['reps','#b08cff',pendN?pendN+' بانتظار موافقتك':D.reps.filter(r=>r.active).length+' مندوب'],['sales','#2fd392',fmt(td)+' اليوم'],['fin','#ff8a5c','ديون '+fmt(debts)]];
   $('tiles').innerHTML=T.map(t=>`<button class="tile" data-go="${t[0]}" style="--c:${t[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[t[0]]}</svg><div><b>${TITLES[t[0]]}</b><br><span>${t[2]}</span></div></button>`).join('');
-  $('alerts').innerHTML=(nNew?`<button class="al" data-go="orders"><span>طلبات جديدة بانتظار التسليم</span><b>${nNew}</b></button>`:'')
+  $('alerts').innerHTML=(pendN?`<button class="al" data-go="reps"><span>مندوبين بانتظار موافقتك</span><b>${pendN}</b></button>`:'')+(nNew?`<button class="al" data-go="orders"><span>طلبات جديدة بانتظار التسليم</span><b>${nNew}</b></button>`:'')
     +(debts?`<button class="al" data-go="fin"><span>ديون على المحلات</span><b>${fmt(debts)}</b></button>`:'')
     +(stale?`<button class="al" data-go="shops"><span>محلات راكدة (ما طلبت من 14 يوم)</span><b>${stale}</b></button>`:'');
 }
@@ -393,7 +403,8 @@ $('rsave').onclick=async()=>{
   const name=$('rn').value.trim(), c=parseInt($('rc').value,10), email=$('re').value.trim().toLowerCase();
   $('rerr').textContent='';
   if(!name||isNaN(c)||c<0){ $('rerr').textContent='اكتب الاسم وعمولة صحيحة'; return; }
-  try{ await api('/rest/v1/reps?on_conflict=name',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({name,commission:c,email:email||null,target:parseInt($('rt').value,10)||1000})});
+  if(!D.reps.find(r=>r.name===name)){ $('rerr').textContent='المندوب يسجّل نفسه من rep.html وبعدها توافق عليه. هنا تعدّل عمولة وهدف مندوب موجود.'; return; }
+  try{ await api('/rest/v1/reps?on_conflict=name',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({name,commission:c,target:parseInt($('rt').value,10)||1000})});
     $('rn').value=''; $('re').value=''; await load();
   }catch(e){ $('rerr').textContent='ما انحفظ المندوب'; } };
 

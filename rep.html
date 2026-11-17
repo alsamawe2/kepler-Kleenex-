@@ -172,7 +172,7 @@ async function load(){
       api('/rest/v1/visits?select=*&created_at=gte.'+t0.toISOString()+'&order=created_at'),
       rpc('rep_products',{})]);
     me=m[0];
-    if(!me){ $('gerr').textContent='هذا الحساب مو مسجل كمندوب. سجّل مندوب جديد.'; return; }
+    if(!me){ logout(); $('lerr').textContent='هذا الحساب مو مسجل كمندوب. سجّل مندوب جديد أو ادخل بحساب ثاني.'; return; }
     if(!me.active){ $('login').hidden=true; $('app').hidden=true; $('nav').hidden=true; $('pend').hidden=false; return; }
     $('pend').hidden=true;
     shops=sh; orders=od; visits=vs; prods=pr;

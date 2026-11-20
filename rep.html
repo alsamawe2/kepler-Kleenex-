@@ -124,6 +124,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 <script>
 const SUPABASE_URL = 'https://yuxfdjovcxhjcsxojvcw.supabase.co'; // نفس رابط الإدارة
 const SUPABASE_KEY = 'sb_publishable_yzzLYjI8qEdjXUROB4GCEQ_uIEtwnaW'; // anon public key فقط
+const TOTE_RATE = 50; // عمولة التوت باگ: 500 لكل 10 قطع
 const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const LBL = {new:'جديد', delivered:'تم التسليم', canceled:'ملغي'};
 const $ = id => document.getElementById(id);
@@ -132,7 +133,7 @@ const nz=t=>String(t==null?'':t).toLowerCase().replace(/[أإآ]/g,'ا').replace
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null; try{ S=JSON.parse(localStorage.getItem('kk_rep_sess')||'null'); }catch(e){}
 let Q=[]; try{ Q=JSON.parse(localStorage.getItem('kk_q')||'[]'); }catch(e){}
-let me=null, shops=[], orders=[], visits=[], prods=[], tab='today', rng='today', cur=null, loc=null;
+let items=[], TV=['بنفسجي','أخضر','بيج'], me=null, shops=[], orders=[], visits=[], prods=[], tab='today', rng='today', cur=null, loc=null;
 const qty={lona:0,fayf:0};
 
 function raw(path,opt,tok){
@@ -178,7 +179,9 @@ async function load(){
     if(!me){ logout(); $('lerr').textContent='هذا الحساب مو مسجل كمندوب. سجّل مندوب جديد أو ادخل بحساب ثاني.'; return; }
     if(!me.active){ $('login').hidden=true; $('app').hidden=true; $('nav').hidden=true; $('pend').hidden=false; return; }
     $('pend').hidden=true;
-    shops=sh; orders=od; visits=vs; prods=pr; fillAreas();
+    shops=sh; orders=od; visits=vs;
+    prods=pr.flatMap(p=>p.id==='tote'?TV.map((v,i)=>({id:'tote'+i,name:p.name+' — '+v,price:p.price,v:v,unit:'قطعة'})):[p]);
+    try{ items=await api('/rest/v1/order_items?select=*&limit=3000'); }catch(e){ items=[]; } fillAreas();
     $('login').hidden=true; $('app').hidden=false; $('nav').hidden=false;
     $('who').textContent=me.name; $('today').textContent=DAYS[new Date().getDay()]+' · '+new Date().toLocaleDateString('en-GB');
     draw(); flush();
@@ -209,6 +212,7 @@ function draw(){
 function drawToday(){
   const to=orders.filter(o=>isToday(o.created_at)&&o.status!=='canceled');
   const units=to.reduce((a,o)=>a+o.lona_qty+o.fayf_qty,0);
+  const tp=to.reduce((a,o)=>a+items.filter(i=>i.order_id===o.id).reduce((s,i)=>s+i.qty,0),0);
   const dow=new Date().getDay(), nw=new Date(), tg=me.target||1000;
   const mu=orders.filter(o=>{const x=new Date(o.created_at); return o.status!=='canceled'&&x.getFullYear()===nw.getFullYear()&&x.getMonth()===nw.getMonth();}).reduce((a,o)=>a+o.lona_qty+o.fayf_qty,0);
   const route=shops.filter(s=>s.route_day===dow);
@@ -218,7 +222,7 @@ function drawToday(){
     <div class="sc"><small>طلبات اليوم</small><b>${to.length}</b></div>
     <div class="sc"><small>الحزم</small><b>${units}</b></div>
     <div class="sc"><small>المبيعات</small><b>${fmt(to.reduce((a,o)=>a+o.total,0))}</b></div></div>
-    <div class="mute">عمولتك التقديرية اليوم: <b style="color:var(--green)">${fmt(units*me.commission)}</b> (تثبت عند التسليم)</div>
+    <div class="mute">عمولتك التقديرية اليوم: <b style="color:var(--green)">${fmt(units*me.commission+tp*TOTE_RATE)}</b> (تثبت عند التسليم)</div>
     <div class="mute" style="margin-top:8px">هدف الشهر: <b>${mu}/${tg}</b> (${Math.round(mu/tg*100)}%)</div>
     <div style="height:8px;background:#0e1522;border-radius:99px;overflow:hidden;margin:6px 0"><div style="width:${Math.min(100,mu/tg*100)}%;height:100%;background:linear-gradient(90deg,var(--blue),var(--green))"></div></div>
     <h2>خط سير اليوم (${DAYS[dow]})</h2>
@@ -241,21 +245,22 @@ function drawOrders(){
   const list=orders.filter(o=>inRange(o.created_at));
   const ok=list.filter(o=>o.status!=='canceled'), dl=list.filter(o=>o.status==='delivered');
   const du=dl.reduce((a,o)=>a+o.lona_qty+o.fayf_qty,0);
+  const dtp=dl.reduce((a,o)=>a+items.filter(i=>i.order_id===o.id).reduce((s,i)=>s+i.qty,0),0);
   $('osum').innerHTML=`<div class="cards"><div class="sc"><small>الطلبات</small><b>${ok.length}</b></div>
     <div class="sc"><small>مبيعات</small><b>${fmt(ok.reduce((a,o)=>a+o.total,0))}</b></div>
-    <div class="sc"><small>عمولة مسلّمة</small><b>${fmt(du*me.commission)}</b></div></div>`;
+    <div class="sc"><small>عمولة مسلّمة</small><b>${fmt(du*me.commission+dtp*TOTE_RATE)}</b></div></div>`;
   $('olist').innerHTML=list.length?list.map(o=>{
     const d=new Date(o.created_at), dt=d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
     return `<div class="oc ${o.status}"><div class="r1"><b>#${o.id} ${esc(o.shop_name)}</b><span class="tag">${LBL[o.status]}</span></div>
-      <div>لونا ${o.lona_qty} · فايف ${o.fayf_qty} — <b>${fmt(o.total)}</b></div><div class="mute">${dt}</div>
+      <div>لونا ${o.lona_qty} · فايف ${o.fayf_qty}${items.filter(i=>i.order_id===o.id).map(i=>' · توت '+esc(i.variant)+' '+i.qty).join('')} — <b>${fmt(o.total)}</b></div><div class="mute">${dt}</div>
       ${o.status!=='canceled'?`<div class="acts"><button class="btn" data-share="${o.id}">مشاركة الوصل</button>${o.status==='new'?`<button class="btn" data-cancel="${o.id}">إلغاء الطلب</button>`:''}</div>`:''}</div>`;}).join(''):'<div class="empty">ما كو طلبات</div>';
 }
 
 /* الطلب */
 function openOrder(id){
   cur=shops.find(s=>s.id===id); if(!cur) return;
-  qty.lona=qty.fayf=0; $('onote').value=''; $('oerr').textContent=''; $('osname').textContent=cur.shop_name;
-  $('oprods').innerHTML=prods.map(p=>`<div class="pr"><div><b>${esc(p.name)}</b><div class="mute">${fmt(p.price)} للحزمة</div></div>
+  Object.keys(qty).forEach(k=>qty[k]=0); $('onote').value=''; $('oerr').textContent=''; $('osname').textContent=cur.shop_name;
+  $('oprods').innerHTML=prods.map(p=>`<div class="pr"><div><b>${esc(p.name)}</b><div class="mute">${fmt(p.price)} ${p.unit?'للقطعة':'للحزمة'}</div></div>
     <div class="step"><button data-d="-1" data-p="${p.id}">−</button><input id="q_${p.id}" value="0" inputmode="numeric"><button data-d="1" data-p="${p.id}">+</button></div></div>`).join('');
   calc(); $('osheet').hidden=false;
 }
@@ -269,8 +274,8 @@ $('oprods').addEventListener('input',e=>{ if(e.target.tagName!=='INPUT') return;
   qty[id]=Math.max(0,Math.min(999,parseInt(e.target.value.replace(/\D/g,''))||0)); calc(); });
 const newKey=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
 $('osend').onclick=async()=>{
-  if(!(qty.lona+qty.fayf)){ $('oerr').textContent='اختار كمية'; return; }
-  const job={key:newKey(),customer:cur.id,lona:qty.lona,fayf:qty.fayf,note:$('onote').value.trim(),shop:cur.shop_name};
+  if(!prods.reduce((a,p)=>a+(qty[p.id]||0),0)){ $('oerr').textContent='اختار كمية'; return; }
+  const job={key:newKey(),customer:cur.id,lona:qty.lona,fayf:qty.fayf,note:$('onote').value.trim(),shop:cur.shop_name,items:prods.filter(p=>p.v&&qty[p.id]).map(p=>({p:'tote',v:p.v,q:qty[p.id]}))};
   $('osend').disabled=true; $('oerr').textContent='';
   try{
     const r=await send(job);
@@ -281,7 +286,7 @@ $('osend').onclick=async()=>{
   }
   $('osend').disabled=false;
 };
-const send=j=>rpc('rep_place_order',{p_customer:j.customer,p_lona:j.lona,p_fayf:j.fayf,p_note:j.note,p_key:j.key});
+const send=j=>rpc('rep_place_order',{p_customer:j.customer,p_lona:j.lona,p_fayf:j.fayf,p_note:j.note,p_key:j.key,p_items:(j.items&&j.items.length)?j.items:null});
 let flushing=false;
 async function flush(){
   if(flushing||!Q.length||!S) return; flushing=true;

@@ -162,7 +162,7 @@ const nz=t=>String(t==null?'':t).toLowerCase().replace(/[أإآ]/g,'ا').replace
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LBL = {new:'جديد', delivered:'تم التسليم', canceled:'ملغي'};
 let S = null; try{ S = JSON.parse(localStorage.getItem('kk_sess')||'null'); }catch(e){}
-let D = {orders:[], reps:[], products:[], customers:[], visits:[], payments:[], expenses:[], stock:null, moves:[]}, tab='home', filt='new';
+let D = {orders:[], reps:[], products:[], customers:[], visits:[], payments:[], expenses:[], stock:null, moves:[], items:[]}, tab='home', filt='new';
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const ymd=d=>{const x=new Date(d); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
 function fillReps(id,first,extra){ const el=$(id), v=el.value; el.innerHTML='<option value="">'+first+'</option>'+(extra||'')+D.reps.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join(''); el.value=v; }
@@ -191,7 +191,7 @@ function logout(){ S=null; localStorage.removeItem('kk_sess'); $('app').hidden=t
 async function load(){
   $('gerr').textContent='';
   try{
-    const [o,r,p,c,v,pay,exs,stl,sti]=await Promise.all([
+    const [o,r,p,c,v,pay,exs,stl,sti,itm]=await Promise.all([
       api('/rest/v1/orders?select=*&order=created_at.desc&limit=1000'),
       api('/rest/v1/reps?select=*&order=name'),
       api('/rest/v1/products?select=*'),
@@ -200,8 +200,9 @@ async function load(){
       api('/rest/v1/payments?select=*&order=created_at.desc&limit=3000'),
       api('/rest/v1/expenses?select=*&order=created_at.desc&limit=1000'),
       api('/rest/v1/stock_levels?select=*').catch(()=>null),
-      api('/rest/v1/stock_in?select=*&order=created_at.desc&limit=200').catch(()=>[])]);
-    D={orders:o,reps:r,products:p,customers:c,visits:v,payments:pay||[],expenses:exs||[],stock:stl,moves:sti||[]};
+      api('/rest/v1/stock_in?select=*&order=created_at.desc&limit=200').catch(()=>[]),
+      api('/rest/v1/order_items?select=*&limit=5000').catch(()=>[])]);
+    D={orders:o,reps:r,products:p,customers:c,visits:v,payments:pay||[],expenses:exs||[],stock:stl,moves:sti||[],items:itm||[]};
     fillAreas();
     warnCheck();
     $('login').hidden=true; $('app').hidden=false; draw();
@@ -211,6 +212,8 @@ async function load(){
 }
 const isToday = d => new Date(d).toDateString()===new Date().toDateString();
 const cost = id => (D.products.find(p=>p.id===id)||{}).cost||0;
+const TOTE_RATE = 50; // عمولة التوت باگ: 500 لكل 10 قطع = 50 للقطعة
+const totePcs = o => itx(o).reduce((a,i)=>a+i.qty,0);
 const commOf = n => { const r=D.reps.find(x=>x.name===n); return r?r.commission:DEFAULT_COMM; };
 
 function draw(){
@@ -230,7 +233,7 @@ function drawOrders(){
       <div class="r1"><b>#${o.id} ${esc(o.shop_name)}</b><span class="tag">${LBL[o.status]}</span></div>
       <div><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
       <div>${esc(o.address)}</div>
-      <div>لونا ${o.lona_qty} · فايف ${o.fayf_qty} — <b>${fmt(o.total)}</b> د.ع</div>
+      <div>لونا ${o.lona_qty} · فايف ${o.fayf_qty}${itxt(o)} — <b>${fmt(o.total)}</b> د.ع</div>
       <div class="mute">المندوب: ${esc(o.rep_name)||'—'} · ${dt}${o.note?' · '+esc(o.note):''}</div>
       <div class="acts">
         <button class="btn" data-print="${o.id}">طباعة</button>
@@ -252,19 +255,21 @@ function drawReps(){
   const names=[...new Set([...D.reps.map(r=>r.name),...inM.map(o=>o.rep_name).filter(Boolean)])];
   let gross=0, comms=0;
   inM.filter(o=>o.status==='delivered').forEach(o=>{
-    gross+=o.lona_qty*(o.lona_price-cost('lona'))+o.fayf_qty*(o.fayf_price-cost('fayf'));
-    if(o.rep_name) comms+=(o.lona_qty+o.fayf_qty)*commOf(o.rep_name);
+    gross+=o.lona_qty*(o.lona_price-cost('lona'))+o.fayf_qty*(o.fayf_price-cost('fayf'))+itx(o).reduce((q,i)=>q+i.qty*(i.price-cost('tote')),0);
+    if(o.rep_name) comms+=(o.lona_qty+o.fayf_qty)*commOf(o.rep_name)+totePcs(o)*TOTE_RATE;
   });
   const rows=names.map(n=>{
     const mine=inM.filter(o=>o.rep_name===n);
     const dl=mine.filter(o=>o.status==='delivered').reduce((a,o)=>a+o.lona_qty+o.fayf_qty,0);
     const pn=mine.filter(o=>o.status==='new').reduce((a,o)=>a+o.lona_qty+o.fayf_qty,0);
     const sales=mine.filter(o=>o.status==='delivered').reduce((a,o)=>a+o.total,0);
-    return `<tr><td>${esc(n)}</td><td>${dl}</td><td>${pn}</td><td>${fmt(sales)}</td><td><b>${fmt(dl*commOf(n))}</b></td><td>${vToday(n)}</td><td>${tg(n)?Math.round((dl+pn)/tg(n)*100)+'%':'—'}</td></tr>`;}).join('');
+    return `<tr><td>${esc(n)}</td><td>${dl}</td><td>${pn}</td><td>${fmt(sales)}</td><td><b>${fmt(dl*commOf(n)+mine.filter(o=>o.status==='delivered').reduce((a,o)=>a+totePcs(o),0)*TOTE_RATE)}</b></td><td>${vToday(n)}</td><td>${tg(n)?Math.round((dl+pn)/tg(n)*100)+'%':'—'}</td></tr>`;}).join('');
   $('rstat').innerHTML=`<h2>مبيعات المندوبين (المسلّمة)</h2>
     <table class="tbl"><tr><th>المندوب</th><th>مسلّم (حزمة)</th><th>قيد التنفيذ</th><th>المبيعات</th><th>العمولة</th><th>زيارات اليوم</th><th>الهدف</th></tr>${rows||'<tr><td colspan="7" class="empty">ما كو بيانات</td></tr>'}</table>
     <p class="mute" style="margin-top:10px">ربحك الصافي للمسلّم هذا الشهر (بعد العمولة، قبل كلفة التوصيل): <b style="color:var(--green)">${fmt(gross-comms)}</b> د.ع</p>`;
 }
+const itx=o=>D.items.filter(i=>i.order_id===o.id);
+const itxt=o=>itx(o).map(i=>' · توت '+esc(i.variant)+' '+i.qty).join('');
 const bal=id=>D.orders.filter(o=>o.customer_id===id&&o.status==='delivered').reduce((a,o)=>a+o.total,0)-D.payments.filter(x=>x.customer_id===id).reduce((a,x)=>a+x.amount,0);
 async function addPay(cid,amount,oid){
   try{ await api('/rest/v1/payments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({customer_id:cid,order_id:oid,amount})}); await load(); }
@@ -317,8 +322,8 @@ function drawFin(){
   const m=$('fm').value, inM=x=>ymd(x).slice(0,7)===m;
   const dl=D.orders.filter(o=>o.status==='delivered'&&inM(o.delivered_at||o.created_at));
   const sales=dl.reduce((a,o)=>a+o.total,0);
-  const cogs=dl.reduce((a,o)=>a+o.lona_qty*cost('lona')+o.fayf_qty*cost('fayf'),0);
-  const comm=dl.reduce((a,o)=>a+(o.rep_name?(o.lona_qty+o.fayf_qty)*commOf(o.rep_name):0),0);
+  const cogs=dl.reduce((a,o)=>a+o.lona_qty*cost('lona')+o.fayf_qty*cost('fayf')+itx(o).reduce((q,i)=>q+i.qty*cost('tote'),0),0);
+  const comm=dl.reduce((a,o)=>a+(o.rep_name?(o.lona_qty+o.fayf_qty)*commOf(o.rep_name)+totePcs(o)*TOTE_RATE:0),0);
   const ex=D.expenses.filter(x=>inM(x.created_at)), exp=ex.reduce((a,x)=>a+x.amount,0);
   const got=D.payments.filter(x=>inM(x.created_at)).reduce((a,x)=>a+x.amount,0);
   const net=sales-cogs-comm-exp;
@@ -435,7 +440,7 @@ document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if
 $('chips').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; filt=b.dataset.f; drawOrders(); };
 function printOrder(o){
   const d=new Date(o.created_at), dt=d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  const rows=[['لونا',o.lona_qty,o.lona_price],['فايف ستار',o.fayf_qty,o.fayf_price]].filter(r=>r[1]>0)
+  const rows=[['لونا',o.lona_qty,o.lona_price],['فايف ستار',o.fayf_qty,o.fayf_price]].concat(itx(o).map(i=>['توت باگ - '+esc(i.variant),i.qty,i.price])).filter(r=>r[1]>0)
     .map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${fmt(r[2])}</td><td>${fmt(r[1]*r[2])}</td></tr>`).join('');
   const html=`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>طلب ${o.id}</title><style>@page{size:A5;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#000;margin:0;font-size:14px;line-height:1.7}h1{font-size:20px;margin:0}.h{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #000;padding:6px;text-align:center}.t{font-size:18px;font-weight:700}.s{display:flex;justify-content:space-between;margin-top:44px}.s div{width:40%;border-top:1px solid #000;text-align:center;padding-top:4px}</style></head><body>
 <div class="h"><div><h1>كيبلر للتجارة العامة</h1><div>وصل طلب جملة</div></div><div>رقم الطلب: <b>#${o.id}</b><br>${dt}</div></div>

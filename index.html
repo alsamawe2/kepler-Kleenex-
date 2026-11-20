@@ -18,6 +18,9 @@
 *{box-sizing:border-box;margin:0}
 html{scroll-padding-bottom:120px}
 body{font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;background:radial-gradient(900px 420px at 50% -80px,#16233a,transparent),var(--bg);background-repeat:no-repeat;color:var(--ink);line-height:1.6;padding-bottom:120px;min-height:100vh}
+.roles{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin:6px 0 4px}
+.roles button{flex:1;padding:11px 0;border:0;border-radius:10px;background:none;color:var(--mute);font:500 15px inherit;cursor:pointer}
+.roles .on{background:#0e1522;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 header{padding:30px 0 10px}
 .hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -71,6 +74,20 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .done h2{color:var(--fayf);margin:0 0 6px;font-size:22px}
 .toast{color:var(--err);text-align:center;font-size:14px;min-height:20px;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.acct{margin-inline-start:auto;padding:10px 14px;border-radius:99px;border:1px solid var(--line);background:#0e1522;color:var(--ink);font:500 14px inherit;cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(4,7,12,.85);display:flex;align-items:flex-end;z-index:40}
+.sheet[hidden]{display:none}
+.sheet>div{width:100%;max-width:640px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font:16px inherit;background:#0e1522;color:var(--ink);margin-top:10px}
+.x{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0e1522;color:var(--ink);font:500 13px inherit;cursor:pointer}
+.seg{display:flex;gap:8px;margin:12px 0 2px}.seg button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0e1522;color:var(--mute);font:700 15px inherit;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--lona),var(--fayf));color:#04101c;border:0}
+.repbar{background:var(--card);border:1px solid var(--fayf);border-radius:16px;padding:14px;margin:14px 0;box-shadow:0 0 30px rgba(47,211,146,.12)}
+.repbar input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font:16px inherit;background:#0e1522;color:var(--ink);margin-top:10px}
+.rl button{display:flex;justify-content:space-between;width:100%;padding:12px;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:#0e1522;color:var(--ink);font:inherit;cursor:pointer}
+.rl span,.picked span{color:var(--mute)}
+.picked{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:#0b2a1f;border:1px solid var(--fayf)}
+.picked span{color:var(--ink);font-weight:700}
 </style>
 </head>
 <body>
@@ -78,26 +95,52 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 <div class="logo" id="logo"><span>K</span></div>
 <div><h1>كيبلر للتجارة العامة</h1><p>جملة للمحلات والمطاعم بكربلاء</p></div>
 <button class="inst" id="inst" type="button">ثبّت التطبيق</button>
+<button class="acct" id="acct" type="button">دخول</button>
 </div></header>
+<div class="wrap"><div class="roles" id="roles"><button class="on" data-r="shop">طلب كمحل</button><button data-r="rep">مندوب</button><button data-r="admin">الإدارة</button></div></div>
 
 <main class="wrap">
 <div class="done" id="done"><h2>وصل طلبك</h2><p id="doneTxt"></p><p class="spec">راح نتصل بيك لتأكيد الطلب. الدفع عند الاستلام.</p></div>
 
+<div class="repbar" id="repbar" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b id="rbn"></b><button class="x" id="rbx" type="button">خروج</button></div>
+  <div style="color:var(--mute);font-size:13px">اختار محل من محلاتك وتتعبى بياناته لحالها</div>
+  <input id="rs" placeholder="ابحث باسم المحل أو رقمه" autocomplete="off">
+  <div class="rl" id="rl"></div>
+  <div class="picked" id="picked" hidden><span></span><button class="x" id="unpick" type="button">تغيير</button></div>
+</div>
 <h2>اختار الكمية</h2>
 <div id="list"></div>
 
 <h2>بيانات الطلب</h2>
 <div class="f" id="form">
-<label for="shop">اسم المحل / المطعم</label><input id="shop" autocomplete="organization">
+<label for="shop">اسم المحل / المطعم</label><input id="shop" autocomplete="organization"><div class="rl" id="sg"></div><div class="rl" id="sl"></div>
 <div class="err" id="e_shop"></div>
 <label for="phone">رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" placeholder="07xxxxxxxxx" autocomplete="tel">
 <div class="err" id="e_phone"></div>
+<label for="area">المنطقة / الحي</label><input id="area" list="areas" placeholder="اختار من القائمة أو اكتب" autocomplete="off"><datalist id="areas"></datalist>
 <label for="addr">العنوان (المنطقة وأقرب نقطة دالة)</label><textarea id="addr"></textarea>
 <div class="err" id="e_addr"></div>
 <label for="rep">اسم المندوب (إذا موجود)</label><input id="rep">
 <label for="note">ملاحظات</label><input id="note">
 </div>
 <div class="toast" id="toast" role="alert"></div>
+<div class="sheet" id="asheet" hidden><div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">حسابي</b><button class="x" id="aclose" type="button">إغلاق</button></div>
+  <div id="a_out">
+    <div class="seg"><button type="button" data-role="rep" class="on">مندوب</button><button type="button" data-role="admin">إدارة</button></div>
+    <input id="a_id" placeholder="رقم الهاتف أو الإيميل" autocomplete="username">
+    <input id="a_pw" type="password" placeholder="كلمة السر" autocomplete="current-password">
+    <button class="send" id="a_go" type="button" style="width:100%;margin-top:12px">دخول</button>
+    <div class="err" id="a_err"></div>
+    <div style="text-align:center;font-size:14px;margin-top:8px"><a href="rep.html#reg" style="color:var(--lona)">تسجيل مندوب جديد</a> · <a href="rep.html#rec" style="color:var(--lona)">نسيت كلمة السر</a></div>
+  </div>
+  <div id="a_in" hidden>
+    <p id="a_who" style="margin:14px 0"></p>
+    <a class="send" href="rep.html" style="display:block;text-align:center;line-height:54px;text-decoration:none">فتح تطبيق المندوب</a>
+    <button class="x" id="a_logout" type="button" style="width:100%;margin-top:10px;padding:12px">خروج</button>
+  </div>
+</div></div>
 <div id="lb"><img alt=""></div>
 </main>
 
@@ -107,7 +150,12 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 </div></div>
 
 <script>
+const $ = id => document.getElementById(id);
 // ===== إعدادات تليغرام (ضع بياناتك هنا) =====
+if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){ try{ const r=localStorage.getItem('kk_role'); if(r==='rep'||r==='admin') location.replace(r+'.html'); }catch(e){} }
+document.getElementById('roles').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const r=b.dataset.r;
+  try{ if(r==='shop') localStorage.removeItem('kk_role'); else localStorage.setItem('kk_role',r); }catch(x){}
+  if(r!=='shop') location.href=r+'.html'; });
 const CONFIG_URL = ''; // اختياري: رابط JSON فيه token و chat_id (مثلاً من فايربيس)
 const BOT_TOKEN = '9098138702:AAFNmqPBE9Ghy0S2Yp-GZo87ENXdfD7gw8k';
 const CHAT_ID   = '209943943';
@@ -134,6 +182,73 @@ async function sb(fn,args){
   if(!r.ok) throw new Error(await r.text());
   return r.json();
 }
+const nz=t=>String(t==null?'':t).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652]/g,'');
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ROLE='rep', RS=null, ME=null, SHOPS=[], PICK=null;
+const authTok=async(body,grant)=>{
+  const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json(); if(!r.ok||!j.access_token) throw new Error('بيانات الدخول غلط');
+  return {access_token:j.access_token,refresh_token:j.refresh_token};
+};
+async function rapi(path,opt){
+  const go=()=>fetch(SUPABASE_URL+path,Object.assign({},opt,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+RS.access_token,'Content-Type':'application/json'}}));
+  let r=await go();
+  if(r.status===401){ RS=await authTok({refresh_token:RS.refresh_token},'refresh_token'); localStorage.setItem('kk_rep_sess',JSON.stringify(RS)); r=await go(); }
+  if(!r.ok) throw new Error(await r.text());
+  const t=await r.text(); return t?JSON.parse(t):null;
+}
+function repOut(){ RS=null; ME=null; SHOPS=[]; unpick(); localStorage.removeItem('kk_rep_sess'); $('repbar').hidden=true; $('a_out').hidden=false; $('a_in').hidden=true;
+  $('acct').textContent='دخول'; $('rep').readOnly=false; $('rep').value=''; }
+async function enterRep(){
+  const m=await rapi('/rest/v1/reps?select=id,name,active'); ME=m&&m[0];
+  if(!ME) throw new Error('هذا الحساب مو مسجل كمندوب. سجّل من صفحة المندوب.');
+  if(!ME.active) throw new Error('طلبك بانتظار موافقة الإدارة.');
+  SHOPS=await rapi('/rest/v1/customers?select=id,shop_name,phone,address,area&active=eq.true&order=shop_name&limit=1000')||[];
+  $('a_out').hidden=true; $('a_in').hidden=false; $('a_who').textContent='مندوب: '+ME.name; $('rbn').textContent='وضع المندوب: '+ME.name;
+  $('repbar').hidden=false; $('acct').textContent=ME.name; $('rep').value=ME.name; $('rep').readOnly=true; $('asheet').hidden=true; fillRL();
+}
+function fillRL(){
+  const q=nz($('rs').value.trim());
+  const rows=(q?SHOPS.filter(x=>nz(x.shop_name).includes(q)||x.phone.includes(q)):SHOPS).slice(0,8);
+  $('rl').innerHTML=rows.map(x=>`<button type="button" data-pick="${x.id}"><b>${esc(x.shop_name)}</b><span>${esc(x.phone)}</span></button>`).join('');
+}
+function pickShop(id){
+  PICK=SHOPS.find(x=>x.id===id); if(!PICK) return;
+  $('shop').value=PICK.shop_name; $('phone').value=PICK.phone; $('addr').value=PICK.address||''; $('area').value=PICK.area||'';
+  ['shop','phone','addr','area'].forEach(k=>$(k).readOnly=true);
+  $('rl').innerHTML=''; $('rs').value=''; $('picked').hidden=false; $('picked').firstElementChild.textContent=PICK.shop_name;
+}
+function unpick(){ PICK=null; ['shop','phone','addr','area'].forEach(k=>{ const e=$(k); e.readOnly=false; if(ME) e.value=''; }); $('picked').hidden=true; if(ME) fillRL(); }
+$('acct').onclick=()=>{ $('a_err').textContent=''; $('asheet').hidden=false; };
+$('aclose').onclick=()=>{ $('asheet').hidden=true; };
+$('asheet').addEventListener('click',e=>{ if(e.target===$('asheet')) $('asheet').hidden=true; });
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ ROLE=b.dataset.role; document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b)); });
+let shopsAt=0;
+async function refreshShops(force){ if(!RS||Date.now()-shopsAt<(force?4000:20000)) return; shopsAt=Date.now();
+  try{ SHOPS=await rapi('/rest/v1/customers?select=id,shop_name,phone,address,area&active=eq.true&order=shop_name&limit=1000')||SHOPS; fillRL(); fillSL(); }catch(e){} }
+$('rs').oninput=()=>{ fillRL(); refreshShops(); }; $('rs').onfocus=()=>{ fillRL(); refreshShops(); };
+$('rl').onclick=e=>{ const b=e.target.closest('[data-pick]'); if(b) pickShop(Number(b.dataset.pick)); };
+function fillSL(){ const q=nz($('shop').value.trim()), el=$('sl');
+  if(ME&&!PICK&&q.length>=2&&!SHOPS.some(x=>nz(x.shop_name).includes(q)||x.phone.includes(q))) refreshShops(true);
+  if(!ME||PICK||!q){ el.innerHTML=''; return; }
+  el.innerHTML=SHOPS.filter(x=>nz(x.shop_name).includes(q)||x.phone.includes(q)).slice(0,6).map(x=>`<button type="button" data-pick2="${x.id}"><b>${esc(x.shop_name)}</b><span>${esc(x.phone)}</span></button>`).join(''); }
+$('shop').addEventListener('input',()=>{ fillSL(); refreshShops(); });
+$('sl').onclick=e=>{ const b=e.target.closest('[data-pick2]'); if(b){ pickShop(Number(b.dataset.pick2)); $('sl').innerHTML=''; } };
+$('unpick').onclick=unpick; $('rbx').onclick=repOut; $('a_logout').onclick=repOut;
+$('a_go').onclick=async()=>{
+  const E=$('a_err'); E.textContent=''; $('a_go').disabled=true;
+  try{
+    if(!SUPABASE_URL) throw new Error('النظام غير مربوط بعد');
+    let id=$('a_id').value.replace(/\s/g,'');
+    if(/^07\d{9}$/.test(id)){ const em=await sb('login_email',{p_phone:id}); if(!em) throw new Error('الرقم غير مسجل'); id=em; }
+    const t=await authTok({email:id.toLowerCase(),password:$('a_pw').value},'password');
+    $('a_pw').value='';
+    if(ROLE==='admin'){ localStorage.setItem('kk_sess',JSON.stringify(t)); location.href='admin.html'; return; }
+    RS=t; localStorage.setItem('kk_rep_sess',JSON.stringify(t));
+    try{ await enterRep(); }catch(err){ repOut(); throw err; }
+  }catch(e){ E.textContent=e.message||'صار خطأ'; }
+  $('a_go').disabled=false;
+};
 const newKey=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
 let OQ=[]; try{ OQ=JSON.parse(localStorage.getItem('kk_oq')||'[]'); }catch(e){}
 const saveQ=()=>{ try{ localStorage.setItem('kk_oq',JSON.stringify(OQ)); }catch(e){} };
@@ -141,11 +256,21 @@ let oflush=false;
 async function flushOQ(){
   if(oflush||!OQ.length||!SUPABASE_URL) return; oflush=true;
   while(OQ.length){
-    try{ await sb('place_order',OQ[0].args); OQ.shift(); saveQ(); }
+    try{ if(OQ[0].rep){ if(!RS) break; await rapi('/rest/v1/rpc/rep_place_order',{method:'POST',body:JSON.stringify(OQ[0].args)}); } else await sb('place_order',OQ[0].args); OQ.shift(); saveQ(); }
     catch(e){ if(e instanceof TypeError) break; OQ[0].tries++; if(OQ[0].tries>=3){ OQ.shift(); saveQ(); } else { saveQ(); break; } }
   }
   oflush=false;
 }
+const AREAS=['مركز المدينة','باب بغداد','باب النجف','باب الخان','باب طويريج','العباسية الشرقية','العباسية الغربية','حي العباس','حي الحسين','حي الموظفين','حي الإسكان','حي الصحة','حي المعلمين','حي الغدير','المخيم','الحسينية','الجدول الغربي','الخيرات','الهندية (طويريج)','عين التمر','حي النقيب','حي الثورة','حي رمضان','حي الإمام علي','حي القزوينية','حي العدالة','حي البنوك','حي الأنصار','حي البلدية','حي العروبة','حي السعدية','حي العلماء','حي الملحق','حي التعليب','حي الإصلاح الزراعي','حي العامل','حي البهادلية','حي التحدي','حي الرسالة','حي المهندسين','حي فريحة','حي الانتصار','حي السلام','حي الفارس','حي ضباط الأسرة','حي الجمعية','حي المدراء','حي التعاون','حي الحر'];
+$('areas').innerHTML=AREAS.map(a=>'<option value="'+a+'">').join('');
+function fillSG(){
+  const q=$('shop').value.trim().toLowerCase(), sg=$('sg');
+  if(!ME||PICK||!q){ sg.innerHTML=''; return; }
+  const rows=SHOPS.filter(x=>(x.shop_name||'').toLowerCase().includes(q)||x.phone.includes(q)).slice(0,6);
+  sg.innerHTML=rows.map(x=>`<button type="button" data-pick="${x.id}"><b>${esc(x.shop_name)}</b><span>${esc(x.phone)}</span></button>`).join('');
+}
+$('shop').addEventListener('input',fillSG);
+$('sg').onclick=e=>{ const b=e.target.closest('[data-pick]'); if(b){ pickShop(Number(b.dataset.pick)); $('sg').innerHTML=''; } };
 const qty = {lona:0, fayf:0};
 let shownTotal=0, raf;
 function animateTotal(to){
@@ -158,7 +283,7 @@ function animateTotal(to){
 function spot(e){const c=e.target.closest('.prod'); if(!c) return; const r=c.getBoundingClientRect();
   c.style.setProperty('--mx',(e.clientX-r.left)+'px'); c.style.setProperty('--my',(e.clientY-r.top)+'px');}
 const fmt = n => n.toLocaleString('en-US');
-const $ = id => document.getElementById(id);
+
 
 function render(){
   $('list').innerHTML = PRODUCTS.map(p => `
@@ -236,22 +361,28 @@ $('send').addEventListener('click',async()=>{
   const rep=$('rep').value.trim(), note=$('note').value.trim();
   const btn=$('send'); btn.disabled=true; btn.textContent='جاري الإرسال…';
   let saved=null;
-  const args={p_shop:v.shop,p_phone:v.phone,p_addr:v.addr,p_rep:rep,p_note:note,p_lona:qty.lona,p_fayf:qty.fayf,p_key:newKey()};
-  if(SUPABASE_URL){
+  const fa=($('area').value.trim()?$('area').value.trim()+' - ':'')+v.addr;
+  const args={p_shop:v.shop,p_phone:v.phone,p_addr:fa,p_rep:rep,p_note:note,p_lona:qty.lona,p_fayf:qty.fayf,p_key:newKey()};
+  let repOrder=false;
+  if(SUPABASE_URL&&PICK&&RS){
+    const ra={p_customer:PICK.id,p_lona:qty.lona,p_fayf:qty.fayf,p_note:note,p_key:args.p_key};
+    try{ saved=await rapi('/rest/v1/rpc/rep_place_order',{method:'POST',body:JSON.stringify(ra)}); repOrder=true; }
+    catch(e){ saved=null; if(e instanceof TypeError){ OQ.push({tries:0,rep:true,args:ra}); saveQ(); } }
+  }else if(SUPABASE_URL){
     try{ saved=await sb('place_order',args); }
     catch(e){ saved=null; OQ.push({tries:0,args}); saveQ(); }
   }
   const no=saved?saved.id:Date.now().toString().slice(-6);
   const sum=saved?saved.total:total;
   const lines=PRODUCTS.filter(p=>qty[p.id]).map(p=>{
-    const pr=saved?(p.id==='lona'?saved.lona_price:saved.fayf_price):p.price;
+    const pr=(saved&&saved.lona_price!=null)?(p.id==='lona'?saved.lona_price:saved.fayf_price):p.price;
     return `• ${p.name}: ${qty[p.id]} ${p.unit} × ${fmt(pr)} = ${fmt(qty[p.id]*pr)}`;});
   const text=[`طلب جديد #${no} — كيبلر للتجارة العامة`,'',...lines,'',`المجموع: ${fmt(sum)} د.ع`,'',
-    `المحل: ${v.shop}`,`الهاتف: ${v.phone}`,`العنوان: ${v.addr}`,
+    `المحل: ${v.shop}`,`الهاتف: ${v.phone}`,`العنوان: ${fa}`,
     `المندوب: ${rep||'—'}`,`ملاحظات: ${note||'—'}`,
     ...(SUPABASE_URL&&!saved?['','⚠️ ما انحفظ بالنظام بعد. راح يحاول يحفظه تلقائياً، وإذا ما ظهر بالنظام سجّله يدوي']:[])].join('\n');
   let tgOk=false;
-  try{
+  if(repOrder&&saved) tgOk=true; else try{
     await tgReady;
     const r=await fetch(`https://api.telegram.org/bot${TG.token}/sendMessage`,{
       method:'POST',headers:{'Content-Type':'application/json'},
@@ -261,7 +392,7 @@ $('send').addEventListener('click',async()=>{
   if(tgOk||saved){
     $('doneTxt').textContent=`رقم الطلب #${no} · المجموع ${fmt(sum)} د.ع`;
     $('done').style.display='block'; $('done').scrollIntoView({behavior:'smooth'});
-    qty.lona=qty.fayf=0; ['shop','phone','addr','note'].forEach(k=>$(k).value=''); looked=''; update();
+    qty.lona=qty.fayf=0; ['shop','phone','addr','area','note'].forEach(k=>$(k).value=''); looked=''; if(PICK) unpick(); update();
   }else{
     $('toast').textContent='ما انرسل الطلب. تأكد من الإنترنت وجرب مرة ثانية.';
   }
@@ -273,6 +404,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); dp=e; $('i
 $('inst').addEventListener('click',async()=>{ if(!dp) return; dp.prompt(); await dp.userChoice; dp=null; $('inst').style.display='none'; });
 window.addEventListener('appinstalled',()=>{$('inst').style.display='none';});
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{ const rs0=JSON.parse(localStorage.getItem('kk_rep_sess')||'null'); if(rs0&&SUPABASE_URL){ RS=rs0; enterRep().catch(()=>{ repOut(); }); } }catch(e){}
 window.addEventListener('online',flushOQ); setInterval(flushOQ,30000); flushOQ();
 render(); update();
 </script>

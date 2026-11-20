@@ -77,7 +77,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
   <div id="f_new" hidden><input id="np" type="password" placeholder="كلمة السر الجديدة (8 خانات أو أكثر)" autocomplete="new-password"></div>
   <button class="btn pri" id="go" style="width:100%">دخول</button>
   <div class="err" id="lerr"></div>
-  <div class="links"><a href="#" data-m="reg">تسجيل مندوب جديد</a> · <a href="#" data-m="rec">نسيت كلمة السر؟</a> · <a href="#" data-m="log">دخول</a></div>
+  <div class="links"><a href="#" data-m="reg">تسجيل مندوب جديد</a> · <a href="#" data-m="rec">نسيت كلمة السر؟</a> · <a href="#" data-m="log">دخول</a><br><br><a href="./" onclick="try{localStorage.removeItem('kk_role')}catch(e){}">الصفحة الرئيسية</a></div>
 </div>
 <div class="login" id="pend" hidden><h1>بانتظار الموافقة</h1><p class="mute">استلمنا طلبك. تكدر تدخل لما توافق عليك الإدارة.</p>
   <button class="btn" id="pref" style="width:100%;margin-top:12px">تحديث</button><button class="btn" id="pout" style="width:100%;margin-top:8px">خروج</button></div>
@@ -111,7 +111,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
   <label>اسم المحل</label><input id="n_name">
   <label>رقم الهاتف</label><input id="n_phone" type="tel" inputmode="numeric" placeholder="07xxxxxxxxx">
   <label>العنوان</label><input id="n_addr">
-  <label>المنطقة</label><input id="n_area">
+  <label>المنطقة / الحي (اختار أو اكتب)</label><input id="n_area" list="areas" autocomplete="off"><datalist id="areas"></datalist>
   <label>يوم الزيارة</label>
   <select id="n_day"><option value="">بدون</option></select>
   <button class="btn" id="n_loc" style="width:100%;margin-top:12px">حدد موقعي الحالي</button>
@@ -128,6 +128,7 @@ const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء
 const LBL = {new:'جديد', delivered:'تم التسليم', canceled:'ملغي'};
 const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n||0).toLocaleString('en-US');
+const nz=t=>String(t==null?'':t).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652]/g,'');
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null; try{ S=JSON.parse(localStorage.getItem('kk_rep_sess')||'null'); }catch(e){}
 let Q=[]; try{ Q=JSON.parse(localStorage.getItem('kk_q')||'[]'); }catch(e){}
@@ -157,6 +158,8 @@ const rpc=(fn,a)=>api('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(a)})
 function logout(){ S=null; me=null; localStorage.removeItem('kk_rep_sess'); $('app').hidden=true; $('nav').hidden=true; $('pend').hidden=true; $('login').hidden=false; setMode('log'); }
 function toast(t,bad){ const x=$('toast'); x.textContent=t; x.className='toast'+(bad?' bad':''); x.hidden=false; setTimeout(()=>x.hidden=true,2600); }
 
+const AREAS=['مركز المدينة','باب بغداد','باب النجف','باب الخان','باب طويريج','العباسية الشرقية','العباسية الغربية','حي العباس','حي الحسين','حي الموظفين','حي الإسكان','حي الصحة','حي المعلمين','حي الغدير','المخيم','الحسينية','الجدول الغربي','الخيرات','الهندية (طويريج)','عين التمر','حي النقيب','حي الثورة','حي رمضان','حي الإمام علي','حي القزوينية','حي العدالة','حي البنوك','حي الأنصار','حي البلدية','حي العروبة','حي السعدية','حي العلماء','حي الملحق','حي التعليب','حي الإصلاح الزراعي','حي العامل','حي البهادلية','حي التحدي','حي الرسالة','حي المهندسين','حي فريحة','حي الانتصار','حي السلام','حي الفارس','حي ضباط الأسرة','حي الجمعية','حي المدراء','حي التعاون','حي الحر'];
+function fillAreas(){ const set=[...new Set(AREAS.concat(shops.map(c=>(c.area||'').trim()).filter(Boolean)))]; $('areas').innerHTML=set.map(a=>`<option value="${esc(a)}">`).join(''); }
 const isToday=d=>new Date(d).toDateString()===new Date().toDateString();
 const ago=d=>{const n=Math.floor((Date.now()-new Date(d))/864e5); return n<=0?'اليوم':'قبل '+n+' يوم';};
 
@@ -175,7 +178,7 @@ async function load(){
     if(!me){ logout(); $('lerr').textContent='هذا الحساب مو مسجل كمندوب. سجّل مندوب جديد أو ادخل بحساب ثاني.'; return; }
     if(!me.active){ $('login').hidden=true; $('app').hidden=true; $('nav').hidden=true; $('pend').hidden=false; return; }
     $('pend').hidden=true;
-    shops=sh; orders=od; visits=vs; prods=pr;
+    shops=sh; orders=od; visits=vs; prods=pr; fillAreas();
     $('login').hidden=true; $('app').hidden=false; $('nav').hidden=false;
     $('who').textContent=me.name; $('today').textContent=DAYS[new Date().getDay()]+' · '+new Date().toLocaleDateString('en-GB');
     draw(); flush();
@@ -223,8 +226,8 @@ function drawToday(){
     ${stale.length?'<h2>محلات ما طلبت من 14 يوم أو أكثر</h2>'+stale.map(card).join(''):''}`;
 }
 function drawShops(){
-  const q=$('sq').value.trim().toLowerCase();
-  const rows=shops.filter(s=>!q||s.shop_name.toLowerCase().includes(q)||s.phone.includes(q));
+  const q=nz($('sq').value.trim());
+  const rows=shops.filter(s=>!q||nz(s.shop_name).includes(q)||s.phone.includes(q));
   $('slist').innerHTML=rows.length?rows.map(card).join(''):'<div class="empty">ما كو محلات</div>';
 }
 function inRange(d){
@@ -245,7 +248,7 @@ function drawOrders(){
     const d=new Date(o.created_at), dt=d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
     return `<div class="oc ${o.status}"><div class="r1"><b>#${o.id} ${esc(o.shop_name)}</b><span class="tag">${LBL[o.status]}</span></div>
       <div>لونا ${o.lona_qty} · فايف ${o.fayf_qty} — <b>${fmt(o.total)}</b></div><div class="mute">${dt}</div>
-      ${o.status==='new'?`<div class="acts"><button class="btn" data-cancel="${o.id}">إلغاء الطلب</button></div>`:''}</div>`;}).join(''):'<div class="empty">ما كو طلبات</div>';
+      ${o.status!=='canceled'?`<div class="acts"><button class="btn" data-share="${o.id}">مشاركة الوصل</button>${o.status==='new'?`<button class="btn" data-cancel="${o.id}">إلغاء الطلب</button>`:''}</div>`:''}</div>`;}).join(''):'<div class="empty">ما كو طلبات</div>';
 }
 
 /* الطلب */
@@ -304,7 +307,7 @@ $('n_loc').onclick=()=>{
   navigator.geolocation.getCurrentPosition(p=>{ loc={lat:p.coords.latitude,lng:p.coords.longitude}; $('n_locs').textContent='انحفظ الموقع'; },
     ()=>{ $('n_locs').textContent='ما كدرت أحدد الموقع'; },{enableHighAccuracy:true,timeout:10000});
 };
-$('addshop').onclick=()=>{ loc=null; ['n_name','n_phone','n_addr','n_area'].forEach(k=>$(k).value=''); $('n_day').value=''; $('n_locs').textContent=''; $('n_err').textContent=''; $('ssheet').hidden=false; };
+$('addshop').onclick=()=>{ fillAreas(); loc=null; ['n_name','n_phone','n_addr','n_area'].forEach(k=>$(k).value=''); $('n_day').value=''; $('n_locs').textContent=''; $('n_err').textContent=''; $('ssheet').hidden=false; };
 $('n_save').onclick=async()=>{
   const name=$('n_name').value.trim(), phone=$('n_phone').value.replace(/\s/g,''), addr=$('n_addr').value.trim();
   if(!name||!/^07\d{9}$/.test(phone)||!addr){ $('n_err').textContent='اكتب الاسم ورقم من 11 خانة يبدأ بـ07 والعنوان'; return; }
@@ -317,6 +320,10 @@ $('n_save').onclick=async()=>{
 
 /* أحداث عامة */
 document.addEventListener('click',async e=>{
+  const sh=e.target.closest('[data-share]');
+  if(sh){ const o=orders.find(x=>String(x.id)===sh.dataset.share); if(!o) return;
+    const t='وصل طلب #'+o.id+' - كيبلر للتجارة العامة\nالمحل: '+o.shop_name+'\nلونا: '+o.lona_qty+' × '+fmt(o.lona_price)+'\nفايف ستار: '+o.fayf_qty+' × '+fmt(o.fayf_price)+'\nالمجموع: '+fmt(o.total)+' د.ع\nالدفع عند الاستلام';
+    if(navigator.share) navigator.share({text:t}).catch(()=>{}); else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); return; }
   const c=e.target.closest('[data-close]'); if(c){ $(c.dataset.close).hidden=true; return; }
   const a=e.target.closest('[data-a]'); if(a){ const id=Number(a.dataset.id);
     if(a.dataset.a==='order') openOrder(id); else visit(id,a.dataset.a); return; }
@@ -378,7 +385,7 @@ setInterval(()=>{ if(S&&me&&!document.hidden){ flush(); } },30000);
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(!SUPABASE_URL||!SUPABASE_KEY){ $('login').hidden=false; $('lerr').textContent='التطبيق غير مربوط بعد: حط SUPABASE_URL و SUPABASE_KEY بأول كود الملف، بعد ما تشغّل ملف supabase.sql.'; }
 else if(recTok){ $('login').hidden=false; setMode('new'); }
-else if(S){ load(); } else { $('login').hidden=false; setMode('log'); if(recErr){ setMode('rec'); $('lerr').textContent=recErr; } }
+else if(S){ load(); } else { $('login').hidden=false; setMode('log'); if(location.hash==='#reg') setMode('reg'); else if(location.hash==='#rec') setMode('rec'); if(recErr){ setMode('rec'); $('lerr').textContent=recErr; } }
 </script>
 </body>
 </html>

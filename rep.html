@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0e16">
-<link rel="manifest" href="manifest-rep.json">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -121,16 +121,10 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 </div></div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="app.js"></script>
 <script>
-const SUPABASE_URL = 'https://yuxfdjovcxhjcsxojvcw.supabase.co'; // نفس رابط الإدارة
-const SUPABASE_KEY = 'sb_publishable_yzzLYjI8qEdjXUROB4GCEQ_uIEtwnaW'; // anon public key فقط
 const TOTE_RATE = 50; // عمولة التوت باگ: 500 لكل 10 قطع
 const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const LBL = {new:'جديد', delivered:'تم التسليم', canceled:'ملغي'};
-const $ = id => document.getElementById(id);
-const fmt = n => Math.round(n||0).toLocaleString('en-US');
-const nz=t=>String(t==null?'':t).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652]/g,'');
-const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null; try{ S=JSON.parse(localStorage.getItem('kk_rep_sess')||'null'); }catch(e){}
 let Q=[]; try{ Q=JSON.parse(localStorage.getItem('kk_q')||'[]'); }catch(e){}
 let items=[], TV=['بنفسجي','أخضر','بيج'], me=null, shops=[], orders=[], visits=[], prods=[], tab='today', rng='today', cur=null, loc=null;
@@ -272,7 +266,6 @@ $('oprods').addEventListener('click',e=>{ const b=e.target.closest('button'); if
   qty[b.dataset.p]=Math.max(0,Math.min(999,(qty[b.dataset.p]||0)+Number(b.dataset.d))); if(navigator.vibrate) navigator.vibrate(8); calc(); });
 $('oprods').addEventListener('input',e=>{ if(e.target.tagName!=='INPUT') return; const id=e.target.id.slice(2);
   qty[id]=Math.max(0,Math.min(999,parseInt(e.target.value.replace(/\D/g,''))||0)); calc(); });
-const newKey=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
 $('osend').onclick=async()=>{
   if(!prods.reduce((a,p)=>a+(qty[p.id]||0),0)){ $('oerr').textContent='اختار كمية'; return; }
   const job={key:newKey(),customer:cur.id,lona:0,fayf:qty.fayf,note:$('onote').value.trim(),shop:cur.shop_name,items:prods.filter(p=>p.v&&qty[p.id]).map(p=>({p:'tote',v:p.v,q:qty[p.id]}))};
@@ -387,7 +380,6 @@ $('pref').onclick=()=>load(); $('pout').onclick=logout;
 $('out').onclick=logout;
 window.addEventListener('online',()=>{ flush(); load(); });
 setInterval(()=>{ if(S&&me&&!document.hidden){ flush(); } },30000);
-if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(!SUPABASE_URL||!SUPABASE_KEY){ $('login').hidden=false; $('lerr').textContent='التطبيق غير مربوط بعد: حط SUPABASE_URL و SUPABASE_KEY بأول كود الملف، بعد ما تشغّل ملف supabase.sql.'; }
 else if(recTok){ $('login').hidden=false; setMode('new'); }
 else if(S){ load(); } else { $('login').hidden=false; setMode('log'); if(location.hash==='#reg') setMode('reg'); else if(location.hash==='#rec') setMode('rec'); if(recErr){ setMode('rec'); $('lerr').textContent=recErr; } }

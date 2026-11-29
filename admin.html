@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0e16">
-<link rel="manifest" href="manifest-admin.json">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="إدارة كيبلر">
@@ -152,15 +152,9 @@ body{background:radial-gradient(800px 360px at 50% -60px,#16233a,transparent),va
 <div class="err" id="gerr" style="text-align:center;margin-top:16px"></div>
 </div>
 
+<script src="app.js"></script>
 <script>
-const SUPABASE_URL = 'https://yuxfdjovcxhjcsxojvcw.supabase.co'; // نفس رابط الصفحة الرئيسية
-const SUPABASE_KEY = 'sb_publishable_yzzLYjI8qEdjXUROB4GCEQ_uIEtwnaW'; // anon public key فقط
 const DEFAULT_COMM = 500;
-const $ = id => document.getElementById(id);
-const fmt = n => Math.round(n||0).toLocaleString('en-US');
-const nz=t=>String(t==null?'':t).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652]/g,'');
-const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LBL = {new:'جديد', delivered:'تم التسليم', canceled:'ملغي'};
 let S = null; try{ S = JSON.parse(localStorage.getItem('kk_sess')||'null'); }catch(e){}
 let D = {orders:[], reps:[], products:[], customers:[], visits:[], payments:[], expenses:[], stock:null, moves:[], items:[]}, tab='home', filt='new';
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -496,7 +490,6 @@ const now=new Date(); $('sf').value=ymd(new Date(now.getFullYear(),now.getMonth(
 if(!SUPABASE_URL||!SUPABASE_KEY){ $('login').hidden=false; $('lerr').textContent='الصفحة غير مربوطة بعد: حط SUPABASE_URL و SUPABASE_KEY بأول كود الملف، بعد ما تشغّل ملف supabase.sql.'; }
 else if(S){ load(); } else { $('login').hidden=false; }
 setInterval(()=>{ if(S&&!document.hidden&&!$('app').hidden) load(); },30000);
-if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>

@@ -92,6 +92,8 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .picked span{color:var(--ink);font-weight:700}
 /* ===== موبايل: كروت مضغوطة ===== */
 [hidden]{display:none!important}
+.seg{display:flex;gap:8px;margin:10px 0 2px}.seg button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:#0e1522;color:var(--mute);font:700 14px inherit;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--lona),var(--fayf));color:#04101c;border:0}
 button,.pic,.tv img{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .prod{padding:14px;margin-bottom:12px}
 .prod.b .pic,.prod.p .pic,.prod.s .pic{aspect-ratio:4/5}
@@ -157,7 +159,8 @@ header h1{font-size:17px}header p{font-size:11.5px;line-height:1.4}
 <div class="sheet" id="asheet" hidden><div>
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">حسابي</b><button class="x" id="aclose" type="button">إغلاق</button></div>
   <div id="a_out">
-        <input id="a_id" placeholder="رقم الهاتف أو الإيميل" autocomplete="username">
+        <div class="seg" id="seg"><button type="button" data-role="rep">مندوب</button><button type="button" data-role="admin">إدارة</button></div>
+    <input id="a_id" placeholder="رقم الهاتف أو الإيميل" autocomplete="username">
     <input id="a_pw" type="password" placeholder="كلمة السر" autocomplete="current-password">
     <button class="send" id="a_go" type="button" style="width:100%;margin-top:12px">دخول</button>
     <div class="err" id="a_err"></div>
@@ -213,7 +216,7 @@ async function sb(fn,args){
   if(!r.ok) throw new Error(await r.text());
   return r.json();
 }
-let RS=null, ME=null, SHOPS=[], PICK=null;
+let ROLE='auto', RS=null, ME=null, SHOPS=[], PICK=null;
 const authTok=async(body,grant)=>{
   const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json(); if(!r.ok||!j.access_token) throw new Error('بيانات الدخول غلط');
@@ -253,6 +256,7 @@ function pickShop(id){
   $('rl').innerHTML=''; $('rs').value=''; $('picked').hidden=false; $('picked').firstElementChild.textContent=PICK.shop_name;
 }
 function unpick(){ PICK=null; ['shop','phone','addr','area'].forEach(k=>{ const e=$(k); e.readOnly=false; if(ME) e.value=''; }); $('picked').hidden=true; if(ME) fillRL(); }
+$('seg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; ROLE=ROLE===b.dataset.role?'auto':b.dataset.role; document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.role===ROLE)); };
 $('acct').onclick=()=>{ $('a_err').textContent=''; $('asheet').hidden=false; };
 if(location.hash==='#login') $('asheet').hidden=false;
 $('aclose').onclick=()=>{ $('asheet').hidden=true; };
@@ -278,8 +282,8 @@ $('a_go').onclick=async()=>{
     let t; try{ t=await authTok({email:id.toLowerCase(),password:$('a_pw').value},'password'); }catch(x){ Guard.fail('idx'); throw x; } Guard.ok('idx');
     $('a_pw').value='';
     const hx=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id.toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');
-    RS=t; let rows=[]; if(!ADMINS.includes(hx)) try{ rows=await rapi('/rest/v1/reps?select=*')||[]; }catch(x){}
-    if(ADMINS.includes(hx)||!pickMe(rows,true)){ RS=null; try{ localStorage.setItem('kk_sess',JSON.stringify(t)); localStorage.setItem('kk_role','admin'); }catch(x){} location.href='admin.html'; return; }
+    RS=t; let rows=[]; if(ROLE!=='admin'&&!ADMINS.includes(hx)) try{ rows=await rapi('/rest/v1/reps?select=*')||[]; }catch(x){}
+    if(ROLE==='admin'||ADMINS.includes(hx)||(ROLE==='auto'&&!pickMe(rows,true))){ RS=null; try{ localStorage.setItem('kk_sess',JSON.stringify(t)); localStorage.setItem('kk_role','admin'); }catch(x){} location.href='admin.html'; return; }
     localStorage.setItem('kk_rep_sess',JSON.stringify(t)); try{ localStorage.setItem('kk_role','rep'); }catch(x){}
     try{ await enterRep(); }catch(err){ repOut(); throw err; }
   }catch(e){ E.textContent=e.message||'صار خطأ'; }

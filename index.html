@@ -153,8 +153,8 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 <button class="send" id="send" disabled>أرسل الطلب</button>
 </div></div>
 
+<script src="app.js"></script>
 <script>
-const $ = id => document.getElementById(id);
 // ===== إعدادات تليغرام (ضع بياناتك هنا) =====
 if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){ try{ const r=localStorage.getItem('kk_role'); if(r==='rep'||r==='admin') location.replace(r+'.html'); }catch(e){} }
 document.getElementById('roles').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const r=b.dataset.r;
@@ -164,8 +164,6 @@ const CONFIG_URL = ''; // اختياري: رابط JSON فيه token و chat_id 
 const BOT_TOKEN = '9098138702:AAFNmqPBE9Ghy0S2Yp-GZo87ENXdfD7gw8k';
 const CHAT_ID   = '209943943';
 // ===== Supabase (اتركها فاضية إذا ما تريد حفظ بالداتا) =====
-const SUPABASE_URL = 'https://yuxfdjovcxhjcsxojvcw.supabase.co'; // https://xxxx.supabase.co
-const SUPABASE_KEY = 'sb_publishable_yzzLYjI8qEdjXUROB4GCEQ_uIEtwnaW'; // anon public key فقط
 // ===== المنتجات =====
 const PRODUCTS = [
   {id:'fayf', cls:'f', name:'فايف ستار', unit:'كيس', price:22500, box:40},
@@ -188,8 +186,6 @@ async function sb(fn,args){
   if(!r.ok) throw new Error(await r.text());
   return r.json();
 }
-const nz=t=>String(t==null?'':t).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652]/g,'');
-const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let ROLE='rep', RS=null, ME=null, SHOPS=[], PICK=null;
 const authTok=async(body,grant)=>{
   const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -255,7 +251,6 @@ $('a_go').onclick=async()=>{
   }catch(e){ E.textContent=e.message||'صار خطأ'; }
   $('a_go').disabled=false;
 };
-const newKey=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
 let OQ=[]; try{ OQ=JSON.parse(localStorage.getItem('kk_oq')||'[]'); }catch(e){}
 const saveQ=()=>{ try{ localStorage.setItem('kk_oq',JSON.stringify(OQ)); }catch(e){} };
 let oflush=false;
@@ -288,7 +283,6 @@ function animateTotal(to){
 }
 function spot(e){const c=e.target.closest('.prod'); if(!c) return; const r=c.getBoundingClientRect();
   c.style.setProperty('--mx',(e.clientX-r.left)+'px'); c.style.setProperty('--my',(e.clientY-r.top)+'px');}
-const fmt = n => n.toLocaleString('en-US');
 
 
 ['tote0','tote1','tote2'].forEach(k=>IMGS[k]='img/'+k+'.webp');
@@ -416,7 +410,6 @@ let dp;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); dp=e; $('inst').style.display='block';});
 $('inst').addEventListener('click',async()=>{ if(!dp) return; dp.prompt(); await dp.userChoice; dp=null; $('inst').style.display='none'; });
 window.addEventListener('appinstalled',()=>{$('inst').style.display='none';});
-if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 try{ const rs0=JSON.parse(localStorage.getItem('kk_rep_sess')||'null'); if(rs0&&SUPABASE_URL){ RS=rs0; enterRep().catch(()=>{ repOut(); }); } }catch(e){}
 window.addEventListener('online',flushOQ); setInterval(flushOQ,30000); flushOQ();
 render(); update();

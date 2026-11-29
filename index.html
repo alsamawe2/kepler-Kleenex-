@@ -228,6 +228,7 @@ async function rapi(path,opt){
 }
 function repOut(){ RS=null; ME=null; SHOPS=[]; unpick(); localStorage.removeItem('kk_rep_sess'); try{ localStorage.removeItem('kk_role'); }catch(e){} $('repbar').hidden=true; $('a_out').hidden=false; $('a_in').hidden=true;
   $('acct').textContent='دخول'; $('rep').readOnly=false; $('rep').value=''; }
+const ADMINS=['83f990be05d9376b663010baee6f658cd5ddd91243d346f785f827971a311a93']; // بصمة SHA-256 لإيميلات الإدارة (مو الإيميل نفسه)
 const jwtSub=t=>{ try{ return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub; }catch(e){ return ''; } };
 function pickMe(rows,strict){ const sub=jwtSub(RS.access_token);
   const hit=rows.find(r=>Object.values(r).includes(sub)); if(hit) return hit;
@@ -276,8 +277,9 @@ $('a_go').onclick=async()=>{
     if(/^07\d{9}$/.test(id)){ const em=await sb('login_email',{p_phone:id}); if(!em) throw new Error('الرقم غير مسجل'); id=em; }
     let t; try{ t=await authTok({email:id.toLowerCase(),password:$('a_pw').value},'password'); }catch(x){ Guard.fail('idx'); throw x; } Guard.ok('idx');
     $('a_pw').value='';
-    RS=t; let rows=[]; try{ rows=await rapi('/rest/v1/reps?select=*')||[]; }catch(x){}
-    if(!pickMe(rows,true)){ RS=null; try{ localStorage.setItem('kk_sess',JSON.stringify(t)); localStorage.setItem('kk_role','admin'); }catch(x){} location.href='admin.html'; return; }
+    const hx=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id.toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');
+    RS=t; let rows=[]; if(!ADMINS.includes(hx)) try{ rows=await rapi('/rest/v1/reps?select=*')||[]; }catch(x){}
+    if(ADMINS.includes(hx)||!pickMe(rows,true)){ RS=null; try{ localStorage.setItem('kk_sess',JSON.stringify(t)); localStorage.setItem('kk_role','admin'); }catch(x){} location.href='admin.html'; return; }
     localStorage.setItem('kk_rep_sess',JSON.stringify(t)); try{ localStorage.setItem('kk_role','rep'); }catch(x){}
     try{ await enterRep(); }catch(err){ repOut(); throw err; }
   }catch(e){ E.textContent=e.message||'صار خطأ'; }

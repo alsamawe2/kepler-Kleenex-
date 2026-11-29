@@ -1,4 +1,4 @@
-const V = 'kepler-kleenex-v9';
+const V = 'kepler-kleenex-v10';
 const SHELL = ['app.js', 'rep.html', 'admin.html', './', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'img/logo.webp', 'img/fayf.webp', 'img/bag.webp', 'img/sp.webp', 'img/big.webp', 'img/ph1.webp', 'img/ph2.webp', 'img/tsA.webp', 'img/tsB.webp', 'img/tote0.webp', 'img/tote1.webp', 'img/tote2.webp'];
 const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => {

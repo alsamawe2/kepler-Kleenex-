@@ -20,9 +20,6 @@
 *{box-sizing:border-box;margin:0}
 html{scroll-padding-bottom:120px}
 body{font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;background:radial-gradient(900px 420px at 50% -80px,#16233a,transparent),var(--bg);background-repeat:no-repeat;color:var(--ink);line-height:1.6;padding-bottom:120px;min-height:100vh}
-.roles{display:flex;gap:8px}
-.roles button{width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line);background:#0e1522;color:var(--ink);cursor:pointer;display:grid;place-items:center}
-.roles svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 header{padding:30px 0 10px}
 .hd{display:flex;align-items:center;gap:8px}
@@ -86,8 +83,6 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .sheet>div{width:100%;max-width:640px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 .sheet input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font:16px inherit;background:#0e1522;color:var(--ink);margin-top:10px}
 .x{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0e1522;color:var(--ink);font:500 13px inherit;cursor:pointer}
-.seg{display:flex;gap:8px;margin:12px 0 2px}.seg button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0e1522;color:var(--mute);font:700 15px inherit;cursor:pointer}
-.seg button.on{background:linear-gradient(135deg,var(--lona),var(--fayf));color:#04101c;border:0}
 .repbar{background:var(--card);border:1px solid var(--fayf);border-radius:16px;padding:14px;margin:14px 0;box-shadow:0 0 30px rgba(47,211,146,.12)}
 .repbar input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font:16px inherit;background:#0e1522;color:var(--ink);margin-top:10px}
 .rl button{display:flex;justify-content:space-between;width:100%;padding:12px;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:#0e1522;color:var(--ink);font:inherit;cursor:pointer}
@@ -96,6 +91,7 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .picked{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:#0b2a1f;border:1px solid var(--fayf)}
 .picked span{color:var(--ink);font-weight:700}
 /* ===== موبايل: كروت مضغوطة ===== */
+[hidden]{display:none!important}
 button,.pic,.tv img{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .prod{padding:14px;margin-bottom:12px}
 .prod.b .pic,.prod.p .pic,.prod.s .pic{aspect-ratio:4/5}
@@ -120,7 +116,7 @@ label{margin:10px 0 4px;font-size:13px}
 .send{height:48px;padding:0 22px;font-size:16px}
 .sum b{font-size:19px}
 header h1{font-size:17px}header p{font-size:11.5px;line-height:1.4}
-.logo{width:44px;height:44px}.acct{padding:8px 12px;font-size:13px}.roles button{width:34px;height:34px}
+.logo{width:44px;height:44px}.acct{padding:8px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -129,7 +125,6 @@ header h1{font-size:17px}header p{font-size:11.5px;line-height:1.4}
 <div><h1>كيبلر للتجارة العامة</h1><p>جملة للمحلات والمطاعم بكربلاء</p></div>
 <button class="inst" id="inst" type="button">ثبّت التطبيق</button>
 <button class="acct" id="acct" type="button">دخول</button>
-<div class="roles" id="roles"><button data-r="rep" title="مندوب" aria-label="مندوب"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button><button data-r="admin" title="الإدارة" aria-label="الإدارة"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></button></div>
 </div></header>
 
 <main class="wrap">
@@ -162,8 +157,7 @@ header h1{font-size:17px}header p{font-size:11.5px;line-height:1.4}
 <div class="sheet" id="asheet" hidden><div>
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">حسابي</b><button class="x" id="aclose" type="button">إغلاق</button></div>
   <div id="a_out">
-    <div class="seg"><button type="button" data-role="rep" class="on">مندوب</button><button type="button" data-role="admin">إدارة</button></div>
-    <input id="a_id" placeholder="رقم الهاتف أو الإيميل" autocomplete="username">
+        <input id="a_id" placeholder="رقم الهاتف أو الإيميل" autocomplete="username">
     <input id="a_pw" type="password" placeholder="كلمة السر" autocomplete="current-password">
     <button class="send" id="a_go" type="button" style="width:100%;margin-top:12px">دخول</button>
     <div class="err" id="a_err"></div>
@@ -187,9 +181,6 @@ header h1{font-size:17px}header p{font-size:11.5px;line-height:1.4}
 <script>
 // ===== إعدادات تليغرام (ضع بياناتك هنا) =====
 if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){ try{ const r=localStorage.getItem('kk_role'); if(r==='rep'||r==='admin') location.replace(r+'.html'); }catch(e){} }
-document.getElementById('roles').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const r=b.dataset.r;
-  try{ if(r==='shop') localStorage.removeItem('kk_role'); else localStorage.setItem('kk_role',r); }catch(x){}
-  if(r!=='shop') location.href=r+'.html'; });
 const CONFIG_URL = ''; // اختياري: رابط JSON فيه token و chat_id (مثلاً من فايربيس)
 const BOT_TOKEN = ''; // مو هنا: إشعار تليغرام يصير من السيرفر (supabase-telegram.sql)
 const CHAT_ID   = '';
@@ -222,7 +213,7 @@ async function sb(fn,args){
   if(!r.ok) throw new Error(await r.text());
   return r.json();
 }
-let ROLE='rep', RS=null, ME=null, SHOPS=[], PICK=null;
+let RS=null, ME=null, SHOPS=[], PICK=null;
 const authTok=async(body,grant)=>{
   const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json(); if(!r.ok||!j.access_token) throw new Error('بيانات الدخول غلط');
@@ -235,11 +226,15 @@ async function rapi(path,opt){
   if(!r.ok) throw new Error(await r.text());
   const t=await r.text(); return t?JSON.parse(t):null;
 }
-function repOut(){ RS=null; ME=null; SHOPS=[]; unpick(); localStorage.removeItem('kk_rep_sess'); $('repbar').hidden=true; $('a_out').hidden=false; $('a_in').hidden=true;
+function repOut(){ RS=null; ME=null; SHOPS=[]; unpick(); localStorage.removeItem('kk_rep_sess'); try{ localStorage.removeItem('kk_role'); }catch(e){} $('repbar').hidden=true; $('a_out').hidden=false; $('a_in').hidden=true;
   $('acct').textContent='دخول'; $('rep').readOnly=false; $('rep').value=''; }
+const jwtSub=t=>{ try{ return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub; }catch(e){ return ''; } };
+function pickMe(rows,strict){ const sub=jwtSub(RS.access_token);
+  const hit=rows.find(r=>Object.values(r).includes(sub)); if(hit) return hit;
+  return (!strict||rows.length===1)&&rows.length===1&&!Object.values(rows[0]).some(v=>/^[0-9a-f-]{36}$/.test(v))?rows[0]:null; }
 async function enterRep(){
-  const m=await rapi('/rest/v1/reps?select=id,name,active'); ME=m&&m[0];
-  if(!ME) throw new Error('هذا الحساب مو مسجل كمندوب. سجّل من صفحة المندوب.');
+  const m=await rapi('/rest/v1/reps?select=*'); ME=pickMe(m||[]);
+  if(!ME) throw new Error('هذا الحساب مو مسجل كمندوب.');
   if(!ME.active) throw new Error('طلبك بانتظار موافقة الإدارة.');
   SHOPS=await rapi('/rest/v1/customers?select=id,shop_name,phone,address,area&active=eq.true&order=shop_name&limit=1000')||[];
   $('a_out').hidden=true; $('a_in').hidden=false; $('a_who').textContent='مندوب: '+ME.name; $('rbn').textContent='أهلاً '+ME.name;
@@ -258,9 +253,9 @@ function pickShop(id){
 }
 function unpick(){ PICK=null; ['shop','phone','addr','area'].forEach(k=>{ const e=$(k); e.readOnly=false; if(ME) e.value=''; }); $('picked').hidden=true; if(ME) fillRL(); }
 $('acct').onclick=()=>{ $('a_err').textContent=''; $('asheet').hidden=false; };
+if(location.hash==='#login') $('asheet').hidden=false;
 $('aclose').onclick=()=>{ $('asheet').hidden=true; };
 $('asheet').addEventListener('click',e=>{ if(e.target===$('asheet')) $('asheet').hidden=true; });
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ ROLE=b.dataset.role; document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b)); });
 let shopsAt=0;
 async function refreshShops(force){ if(!RS||Date.now()-shopsAt<(force?4000:20000)) return; shopsAt=Date.now();
   try{ SHOPS=await rapi('/rest/v1/customers?select=id,shop_name,phone,address,area&active=eq.true&order=shop_name&limit=1000')||SHOPS; fillRL(); fillSL(); }catch(e){} }
@@ -281,8 +276,9 @@ $('a_go').onclick=async()=>{
     if(/^07\d{9}$/.test(id)){ const em=await sb('login_email',{p_phone:id}); if(!em) throw new Error('الرقم غير مسجل'); id=em; }
     let t; try{ t=await authTok({email:id.toLowerCase(),password:$('a_pw').value},'password'); }catch(x){ Guard.fail('idx'); throw x; } Guard.ok('idx');
     $('a_pw').value='';
-    if(ROLE==='admin'){ localStorage.setItem('kk_sess',JSON.stringify(t)); location.href='admin.html'; return; }
-    RS=t; localStorage.setItem('kk_rep_sess',JSON.stringify(t));
+    RS=t; let rows=[]; try{ rows=await rapi('/rest/v1/reps?select=*')||[]; }catch(x){}
+    if(!pickMe(rows,true)){ RS=null; try{ localStorage.setItem('kk_sess',JSON.stringify(t)); localStorage.setItem('kk_role','admin'); }catch(x){} location.href='admin.html'; return; }
+    localStorage.setItem('kk_rep_sess',JSON.stringify(t)); try{ localStorage.setItem('kk_role','rep'); }catch(x){}
     try{ await enterRep(); }catch(err){ repOut(); throw err; }
   }catch(e){ E.textContent=e.message||'صار خطأ'; }
   $('a_go').disabled=false;

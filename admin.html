@@ -350,22 +350,22 @@ function salesList(){
 }
 function drawSales(){
   fillReps('srep','كل المندوبين','<option value="none">بدون مندوب</option>');
-  const L=salesList(), sum=a=>L.reduce((x,o)=>x+a(o),0);
+  const L=salesList(), HL=L.some(o=>o.lona_qty), sum=a=>L.reduce((x,o)=>x+a(o),0);
   const grp=k=>{ const m={}; L.forEach(o=>{ const g=k(o); m[g]=m[g]||{n:0,u:0,t:0}; m[g].n++; m[g].u+=o.lona_qty+o.fayf_qty; m[g].t+=o.total; }); return m; };
   const tb=(m,sortDesc)=>Object.keys(m).sort(sortDesc?(a,b)=>b.localeCompare(a):(a,b)=>m[b].t-m[a].t).map(k=>`<tr><td>${esc(k)}</td><td>${m[k].n}</td><td>${m[k].u}</td><td>${fmt(m[k].t)}</td></tr>`).join('');
   const head='<tr><th></th><th>طلبات</th><th>حزم</th><th>المبيعات</th></tr>';
   $('sout').innerHTML=`<div class="cards"><div class="sc"><small>الطلبات</small><b>${L.length}</b></div>
-    <div class="sc"><small>لونا / فايف</small><b>${sum(o=>o.lona_qty)} / ${sum(o=>o.fayf_qty)}</b></div>
+    <div class="sc"><small>${HL?'لونا / ':''}فايف</small><b>${HL?sum(o=>o.lona_qty)+' / ':''}${sum(o=>o.fayf_qty)}</b></div>
     <div class="sc"><small>المبيعات</small><b>${fmt(sum(o=>o.total))}</b></div></div>
     <div class="box"><h2>حسب اليوم</h2><table class="tbl">${head}${tb(grp(o=>ymd(o.created_at)),true)||'<tr><td colspan="4" class="empty">ما كو بيانات</td></tr>'}</table></div>
     <div class="box"><h2>حسب المندوب</h2><table class="tbl">${head}${tb(grp(o=>o.rep_name||'بدون مندوب'))||''}</table></div>
-    <div class="box"><h2>الطلبات${L.length>300?' (أول 300)':''}</h2><table class="tbl"><tr><th>#</th><th>التاريخ</th><th>المحل</th><th>لونا</th><th>فايف</th><th>المبلغ</th><th>الحالة</th></tr>
-    ${L.slice(0,300).map(o=>`<tr><td>${o.id}</td><td>${ymd(o.created_at)}</td><td>${esc(o.shop_name)}</td><td>${o.lona_qty}</td><td>${o.fayf_qty}</td><td>${fmt(o.total)}</td><td>${LBL[o.status]}</td></tr>`).join('')}</table></div>`;
+    <div class="box"><h2>الطلبات${L.length>300?' (أول 300)':''}</h2><table class="tbl"><tr><th>#</th><th>التاريخ</th><th>المحل</th>${HL?'<th>لونا</th>':''}<th>فايف</th><th>المبلغ</th><th>الحالة</th></tr>
+    ${L.slice(0,300).map(o=>`<tr><td>${o.id}</td><td>${ymd(o.created_at)}</td><td>${esc(o.shop_name)}</td>${HL?'<td>'+o.lona_qty+'</td>':''}<td>${o.fayf_qty}</td><td>${fmt(o.total)}</td><td>${LBL[o.status]}</td></tr>`).join('')}</table></div>`;
 }
 $('exp').onclick=()=>{
   const cell=c=>{ let v=String(c==null?'':c); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
-  const head=['رقم','التاريخ','المحل','الهاتف','المندوب','لونا','فايف','المبلغ','الحالة'];
-  const csv=[head].concat(salesList().map(o=>[o.id,ymd(o.created_at),o.shop_name,o.phone,o.rep_name||'',o.lona_qty,o.fayf_qty,o.total,LBL[o.status]])).map(r=>r.map(cell).join(',')).join('\r\n');
+  const HL=salesList().some(o=>o.lona_qty), head=['رقم','التاريخ','المحل','الهاتف','المندوب',...(HL?['لونا']:[]),'فايف','المبلغ','الحالة'];
+  const csv=[head].concat(salesList().map(o=>[o.id,ymd(o.created_at),o.shop_name,o.phone,o.rep_name||'',...(HL?[o.lona_qty]:[]),o.fayf_qty,o.total,LBL[o.status]])).map(r=>r.map(cell).join(',')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
   a.download='sales_'+($('sf').value||'all')+'_'+($('st').value||'all')+'.csv'; a.click();
 };
@@ -458,12 +458,12 @@ function printHTML(html){
 function printSheet(){
   const L=D.orders.filter(o=>o.status==='new');
   if(!L.length){ alert('ما كو طلبات جديدة'); return; }
-  const lo=L.reduce((a,o)=>a+o.lona_qty,0), fa=L.reduce((a,o)=>a+o.fayf_qty,0), tot=L.reduce((a,o)=>a+o.total,0);
-  const rows=L.map((o,i)=>`<tr><td>${i+1}</td><td>#${o.id}</td><td style="text-align:start">${esc(o.shop_name)}<br>${esc(o.phone)}</td><td style="text-align:start">${esc(o.address)}</td><td>${o.lona_qty}</td><td>${o.fayf_qty}</td><td>${fmt(o.total)}</td><td>☐</td></tr>`).join('');
+  const HL=L.some(o=>o.lona_qty), lo=L.reduce((a,o)=>a+o.lona_qty,0), fa=L.reduce((a,o)=>a+o.fayf_qty,0), tot=L.reduce((a,o)=>a+o.total,0);
+  const rows=L.map((o,i)=>`<tr><td>${i+1}</td><td>#${o.id}</td><td style="text-align:start">${esc(o.shop_name)}<br>${esc(o.phone)}</td><td style="text-align:start">${esc(o.address)}</td>${HL?'<td>'+o.lona_qty+'</td>':''}<td>${o.fayf_qty}</td><td>${fmt(o.total)}</td><td>☐</td></tr>`).join('');
   printHTML(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قائمة التوصيل</title><style>@page{size:A4;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#000;font-size:13px}h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #000;padding:5px;text-align:center}.t{font-weight:700;font-size:15px}</style></head><body>
 <h1>كيبلر للتجارة العامة: قائمة التوصيل</h1><div>${new Date().toLocaleDateString('en-GB')} · ${L.length} طلب</div>
-<table><tr><th>#</th><th>الطلب</th><th>المحل</th><th>العنوان</th><th>لونا</th><th>فايف</th><th>المبلغ</th><th>تم</th></tr>${rows}</table>
-<div class="t">للتحميل بالسيارة: لونا ${lo} حزمة · فايف ${fa} كيس · المبالغ المطلوب تحصيلها ${fmt(tot)} د.ع</div></body></html>`);
+<table><tr><th>#</th><th>الطلب</th><th>المحل</th><th>العنوان</th>${HL?'<th>لونا</th>':''}<th>فايف</th><th>المبلغ</th><th>تم</th></tr>${rows}</table>
+<div class="t">للتحميل بالسيارة: ${lo?'لونا '+lo+' حزمة · ':''}فايف ${fa} كيس · المبالغ المطلوب تحصيلها ${fmt(tot)} د.ع</div></body></html>`);
 }
 $('sheetbtn').onclick=printSheet;
 $('olist').onclick=async e=>{

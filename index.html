@@ -169,6 +169,7 @@ const PRODUCTS = [
   {id:'fayf', cls:'f', name:'فايف ستار', unit:'كيس', price:22500, box:40},
   {id:'bag', cls:'b', name:'كيس جينيفر', unit:'رزمة', price:5000, box:50, spec:'كيس بلاستيك بيد · 50 قطعة بالرزمة', note:1},
   {id:'pharm', cls:'p', name:'علاگة صيدلية', unit:'ألف', price:99000, box:1000, spec:'علاگة صيدلية · 1000 قطعة', note:1, imgs:['ph1','ph2']},
+  {id:'sponge', cls:'s', name:'إسفنج', unit:'بالة', price:6000, box:10, spec:'بالة إسفنج · 10 قطع', note:1},
   {id:'ts1000', g:'ts', name:'علاگة صيدلية تيشيرت — 1000 قطعة', o:'1000 قطعة', unit:'ربطة', price:16500, box:1000, note:1},
   {id:'ts2000', g:'ts', name:'علاگة صيدلية تيشيرت — 2000 قطعة', o:'2000 قطعة', unit:'ربطة', price:32000, box:2000, note:1},
   {id:'tote0', cls:'t', name:'توت باگ — بنفسجي', unit:'قطعة', price:1000, box:1, spec:'شنطة قماش مطبوعة · بنفسجي / وردي', v:'بنفسجي'},
@@ -176,7 +177,7 @@ const PRODUCTS = [
   {id:'tote2', cls:'t', name:'توت باگ — بيج', unit:'قطعة', price:1000, box:1, spec:'شنطة قماش مطبوعة · بيج', v:'بيج'}
 ];
 const LOGO_URL = 'img/logo.webp';
-const IMGS = {fayf:'img/fayf.webp', bag:'img/bag.webp', ph1:'img/ph1.webp', ph2:'img/ph2.webp', tsA:'img/tsA.webp', tsB:'img/tsB.webp'};
+const IMGS = {fayf:'img/fayf.webp', bag:'img/bag.webp', sponge:'img/sp.webp', ph1:'img/ph1.webp', ph2:'img/ph2.webp', tsA:'img/tsA.webp', tsB:'img/tsB.webp'};
 if(LOGO_URL) document.getElementById('logo').innerHTML='<img src="'+LOGO_URL+'" alt="كيبلر">';
 const TG = {token:BOT_TOKEN, chat:CHAT_ID};
 const tgReady = (async()=>{ if(!CONFIG_URL) return;
@@ -276,7 +277,7 @@ function fillSG(){
 }
 $('shop').addEventListener('input',fillSG);
 $('sg').onclick=e=>{ const b=e.target.closest('[data-pick]'); if(b){ pickShop(Number(b.dataset.pick)); $('sg').innerHTML=''; } };
-const qty = {fayf:0, bag:0, pharm:0, ts1000:0, ts2000:0, tote0:0, tote1:0, tote2:0};
+const qty = {fayf:0, bag:0, pharm:0, sponge:0, ts1000:0, ts2000:0, tote0:0, tote1:0, tote2:0};
 let shownTotal=0, raf;
 function animateTotal(to){
   cancelAnimationFrame(raf); const from=shownTotal, t0=performance.now();

@@ -91,6 +91,7 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .repbar{background:var(--card);border:1px solid var(--fayf);border-radius:16px;padding:14px;margin:14px 0;box-shadow:0 0 30px rgba(47,211,146,.12)}
 .repbar input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font:16px inherit;background:#0e1522;color:var(--ink);margin-top:10px}
 .rl button{display:flex;justify-content:space-between;width:100%;padding:12px;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:#0e1522;color:var(--ink);font:inherit;cursor:pointer}
+.repbar .rl{max-height:230px;overflow:auto}
 .rl span,.picked span{color:var(--mute)}
 .picked{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:#0b2a1f;border:1px solid var(--fayf)}
 .picked span{color:var(--ink);font-weight:700}
@@ -198,8 +199,8 @@ document.getElementById('roles').addEventListener('click',e=>{ const b=e.target.
   try{ if(r==='shop') localStorage.removeItem('kk_role'); else localStorage.setItem('kk_role',r); }catch(x){}
   if(r!=='shop') location.href=r+'.html'; });
 const CONFIG_URL = ''; // اختياري: رابط JSON فيه token و chat_id (مثلاً من فايربيس)
-const BOT_TOKEN = '9098138702:AAFNmqPBE9Ghy0S2Yp-GZo87ENXdfD7gw8k';
-const CHAT_ID   = '209943943';
+const BOT_TOKEN = ''; // مو هنا: إشعار تليغرام يصير من السيرفر (supabase-telegram.sql)
+const CHAT_ID   = '';
 // ===== Supabase (اتركها فاضية إذا ما تريد حفظ بالداتا) =====
 // ===== المنتجات =====
 const PRODUCTS = [
@@ -249,12 +250,12 @@ async function enterRep(){
   if(!ME) throw new Error('هذا الحساب مو مسجل كمندوب. سجّل من صفحة المندوب.');
   if(!ME.active) throw new Error('طلبك بانتظار موافقة الإدارة.');
   SHOPS=await rapi('/rest/v1/customers?select=id,shop_name,phone,address,area&active=eq.true&order=shop_name&limit=1000')||[];
-  $('a_out').hidden=true; $('a_in').hidden=false; $('a_who').textContent='مندوب: '+ME.name; $('rbn').textContent='وضع المندوب: '+ME.name;
+  $('a_out').hidden=true; $('a_in').hidden=false; $('a_who').textContent='مندوب: '+ME.name; $('rbn').textContent='أهلاً '+ME.name;
   $('repbar').hidden=false; $('acct').textContent=ME.name; $('rep').value=ME.name; $('rep').readOnly=true; $('asheet').hidden=true; fillRL();
 }
 function fillRL(){
   const q=nz($('rs').value.trim());
-  const rows=(q?SHOPS.filter(x=>nz(x.shop_name).includes(q)||x.phone.includes(q)):SHOPS).slice(0,8);
+  const rows=(q?SHOPS.filter(x=>nz(x.shop_name).includes(q)||x.phone.includes(q)):SHOPS);
   $('rl').innerHTML=rows.map(x=>`<button type="button" data-pick="${x.id}"><b>${esc(x.shop_name)}</b><span>${esc(x.phone)}</span></button>`).join('');
 }
 function pickShop(id){
@@ -441,7 +442,7 @@ $('send').addEventListener('click',async()=>{
     `المندوب: ${rep||'—'}`,`ملاحظات: ${note||'—'}`,
     ...(SUPABASE_URL&&!saved?['','⚠️ ما انحفظ بالنظام بعد. راح يحاول يحفظه تلقائياً، وإذا ما ظهر بالنظام سجّله يدوي']:[])].join('\n');
   let tgOk=false;
-  if(repOrder&&saved) tgOk=true; else try{
+  if(saved) tgOk=true; else if(TG.token) try{
     await tgReady;
     const r=await fetch(`https://api.telegram.org/bot${TG.token}/sendMessage`,{
       method:'POST',headers:{'Content-Type':'application/json'},

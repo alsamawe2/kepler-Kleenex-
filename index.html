@@ -33,7 +33,7 @@ header h1{font-size:20px;font-weight:700;letter-spacing:0}
 header p{color:var(--mute);font-size:13px}
 h2{font-size:17px;margin:28px 0 12px;color:var(--mute);font-weight:500}
 .prod{position:relative;overflow:hidden;background:var(--card);border-radius:18px;border:1px solid var(--line);padding:18px;margin-bottom:14px;transition:border-color .25s,box-shadow .25s;--mx:50%;--my:0}
-.prod.l{--c:var(--lona)}.prod.f{--c:var(--fayf)}.prod.t{--c:#b08cff}.prod.b{--c:#ff4d8d}.prod.b .pic{aspect-ratio:4/5;object-position:center}
+.prod.l{--c:var(--lona)}.prod.f{--c:var(--fayf)}.prod.t{--c:#b08cff}.prod.b{--c:#ff4d8d}.prod.p{--c:#4caf50}.prod.b .pic,.prod.p .pic{aspect-ratio:4/5;object-position:center}
 .prod::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(220px circle at var(--mx) var(--my),color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);opacity:.7}
 .prod.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 34px color-mix(in srgb,var(--c) 22%,transparent)}
 .prod>*{position:relative}
@@ -168,12 +168,13 @@ const CHAT_ID   = '209943943';
 const PRODUCTS = [
   {id:'fayf', cls:'f', name:'فايف ستار', unit:'كيس', price:22500, box:40},
   {id:'bag', cls:'b', name:'كيس جينيفر', unit:'رزمة', price:5000, box:50, spec:'كيس بلاستيك بيد · 50 قطعة بالرزمة', note:1},
+  {id:'pharm', cls:'p', name:'علاكة صيدلية', unit:'ألف', price:99000, box:1000, spec:'علاكة صيدلية · 1000 قطعة', note:1, imgs:['ph1','ph2']},
   {id:'tote0', cls:'t', name:'توت باگ — بنفسجي', unit:'قطعة', price:1000, box:1, spec:'شنطة قماش مطبوعة · بنفسجي / وردي', v:'بنفسجي'},
   {id:'tote1', cls:'t', name:'توت باگ — أخضر', unit:'قطعة', price:1000, box:1, spec:'شنطة قماش مطبوعة · أخضر', v:'أخضر'},
   {id:'tote2', cls:'t', name:'توت باگ — بيج', unit:'قطعة', price:1000, box:1, spec:'شنطة قماش مطبوعة · بيج', v:'بيج'}
 ];
 const LOGO_URL = 'img/logo.webp';
-const IMGS = {fayf:'img/fayf.webp', bag:'img/bag.webp'};
+const IMGS = {fayf:'img/fayf.webp', bag:'img/bag.webp', ph1:'img/ph1.webp', ph2:'img/ph2.webp'};
 if(LOGO_URL) document.getElementById('logo').innerHTML='<img src="'+LOGO_URL+'" alt="كيبلر">';
 const TG = {token:BOT_TOKEN, chat:CHAT_ID};
 const tgReady = (async()=>{ if(!CONFIG_URL) return;
@@ -273,7 +274,7 @@ function fillSG(){
 }
 $('shop').addEventListener('input',fillSG);
 $('sg').onclick=e=>{ const b=e.target.closest('[data-pick]'); if(b){ pickShop(Number(b.dataset.pick)); $('sg').innerHTML=''; } };
-const qty = {fayf:0, bag:0, tote0:0, tote1:0, tote2:0};
+const qty = {fayf:0, bag:0, pharm:0, tote0:0, tote1:0, tote2:0};
 let shownTotal=0, raf;
 function animateTotal(to){
   cancelAnimationFrame(raf); const from=shownTotal, t0=performance.now();
@@ -292,10 +293,10 @@ function render(){
   const T=PRODUCTS.filter(p=>p.v), P=PRODUCTS.filter(p=>!p.v);
   $('list').innerHTML = P.map(p => `
   <div class="prod ${p.cls}" id="c_${p.id}">
-    <img class="pic" src="${IMGS[p.id]}" alt="${p.name}">
+    <img class="pic" src="${IMGS[p.imgs?p.imgs[0]:p.id]}" alt="${p.name}">${p.imgs?`<div class="tv">${p.imgs.map((k,i)=>`<img src="${IMGS[k]}" alt="" data-t="${k}" class="${i?'':'sel'}">`).join('')}</div>`:''}
     <div class="top">
       <div><h3>${p.name}</h3><div class="spec">${p.spec||p.unit+' '+p.box+' علبة · 600 سحبة للعلبة'}</div></div>
-      <div class="price"><b>${fmt(p.price)}</b><small>للـ${p.unit} · ${fmt(Math.round(p.price/p.box))} ${p.note?'للقطعة':'للعلبة'}</small></div>
+      <div class="price"><b>${fmt(p.price)}</b><small>للـ${p.unit==='رزمة'?'رزمة':p.unit} · ${fmt(Math.round(p.price/p.box))} ${p.note?'للقطعة':'للعلبة'}</small></div>
     </div>
     <div class="stack" id="s_${p.id}"></div>
     <div class="row">${stepper(p)}<div class="line">المبلغ <b id="l_${p.id}">0</b></div></div>
@@ -320,7 +321,7 @@ function update(){
   $('send').disabled=count===0;
   return total;
 }
-$('list').addEventListener('click',e=>{const t=e.target.closest('[data-t]'); if(t){ $('tpic').src=t.src; $('tg').querySelectorAll('.tv img').forEach(x=>x.classList.toggle('sel',x===t)); return; } const i=e.target.closest('.pic'); if(!i) return;
+$('list').addEventListener('click',e=>{const t=e.target.closest('[data-t]'); if(t){ const c=t.closest('.prod'); c.querySelector('.pic').src=t.src; c.querySelectorAll('.tv img').forEach(x=>x.classList.toggle('sel',x===t)); return; } const i=e.target.closest('.pic'); if(!i) return;
   $('lb').querySelector('img').src=i.src; $('lb').classList.add('on');});
 $('lb').addEventListener('click',e=>{ if(e.target.tagName!=='IMG') $('lb').classList.remove('on'); });
 addEventListener('keydown',e=>{ if(e.key==='Escape') $('lb').classList.remove('on'); });
@@ -363,7 +364,7 @@ $('send').addEventListener('click',async()=>{
   $('toast').textContent='';
   const v=check(); if(!v){ $('form').scrollIntoView({behavior:'smooth'}); return; }
   const total=update();
-  const rep=$('rep').value.trim(), bagTxt=qty.bag?`كيس جينيفر: ${qty.bag} رزمة (${qty.bag*50} قطعة) × 5,000 = ${fmt(qty.bag*5000)}`:'', note=[$('note').value.trim(),bagTxt].filter(Boolean).join(' | ');
+  const rep=$('rep').value.trim(), bagTxt=PRODUCTS.filter(p=>p.note&&qty[p.id]).map(p=>`${p.name}: ${qty[p.id]} ${p.unit} (${qty[p.id]*p.box} قطعة) × ${fmt(p.price)} = ${fmt(qty[p.id]*p.price)}`).join(' | '), note=[$('note').value.trim(),bagTxt].filter(Boolean).join(' | ');
   const btn=$('send'); btn.disabled=true; btn.textContent='جاري الإرسال…';
   let saved=null;
   const items=PRODUCTS.filter(p=>p.v&&qty[p.id]).map(p=>({p:'tote',v:p.v,q:qty[p.id]}));
@@ -381,7 +382,7 @@ $('send').addEventListener('click',async()=>{
     catch(e){ saved=null; OQ.push({tries:0,args}); saveQ(); }
   }
   const no=saved?saved.id:Date.now().toString().slice(-6);
-  const sum=saved?saved.total+qty.bag*5000:total;
+  const sum=saved?saved.total+PRODUCTS.filter(p=>p.note).reduce((a,p)=>a+qty[p.id]*p.price,0):total;
   const lines=PRODUCTS.filter(p=>qty[p.id]).map(p=>{
     const pr=(saved&&saved.lona_price!=null&&(p.id==='lona'||p.id==='fayf'))?(p.id==='lona'?saved.lona_price:saved.fayf_price):p.price;
     return `• ${p.name}: ${qty[p.id]} ${p.unit} × ${fmt(pr)} = ${fmt(qty[p.id]*pr)}`;});
@@ -400,7 +401,7 @@ $('send').addEventListener('click',async()=>{
   if(tgOk||saved){
     $('doneTxt').textContent=`رقم الطلب #${no} · المجموع ${fmt(sum)} د.ع`;
     $('done').style.display='block'; $('done').scrollIntoView({behavior:'smooth'});
-    qty.fayf=qty.bag=0; ['shop','phone','addr','area','note'].forEach(k=>$(k).value=''); looked=''; if(PICK) unpick(); update();
+    qty.fayf=qty.bag=qty.pharm=0; ['shop','phone','addr','area','note'].forEach(k=>$(k).value=''); looked=''; if(PICK) unpick(); update();
   }else{
     $('toast').textContent='ما انرسل الطلب. تأكد من الإنترنت وجرب مرة ثانية.';
   }

@@ -33,7 +33,7 @@ header h1{font-size:20px;font-weight:700;letter-spacing:0}
 header p{color:var(--mute);font-size:13px}
 h2{font-size:17px;margin:28px 0 12px;color:var(--mute);font-weight:500}
 .prod{position:relative;overflow:hidden;background:var(--card);border-radius:18px;border:1px solid var(--line);padding:18px;margin-bottom:14px;transition:border-color .25s,box-shadow .25s;--mx:50%;--my:0}
-.prod.l{--c:var(--lona)}.prod.f{--c:var(--fayf)}.prod.t{--c:#b08cff}.prod.b{--c:#ff4d8d}.prod.p,.prod.s{--c:#4caf50}.prod.b .pic,.prod.p .pic,.prod.s .pic{aspect-ratio:4/5;object-position:center}
+.prod.l{--c:var(--lona)}.prod.f{--c:var(--fayf)}.prod.t{--c:#b08cff}.prod.b{--c:#ff4d8d}.prod.p,.prod.s{--c:#4caf50}.prod.k{--c:#8ab4f8}.prod.b .pic,.prod.p .pic,.prod.s .pic{aspect-ratio:4/5;object-position:center}
 .prod::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(220px circle at var(--mx) var(--my),color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);opacity:.7}
 .prod.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 34px color-mix(in srgb,var(--c) 22%,transparent)}
 .prod>*{position:relative}
@@ -170,6 +170,7 @@ const PRODUCTS = [
   {id:'bag', cls:'b', name:'كيس جينيفر', unit:'رزمة', price:5000, box:50, spec:'كيس بلاستيك بيد · 50 قطعة بالرزمة', note:1},
   {id:'pharm', cls:'p', name:'علاگة صيدلية', unit:'ألف', price:99000, box:1000, spec:'علاگة صيدلية · 1000 قطعة', note:1, imgs:['ph1','ph2']},
   {id:'sponge', cls:'s', name:'إسفنج', unit:'بالة', price:6000, box:10, spec:'بالة إسفنج · 10 قطع', note:1},
+  {id:'big', cls:'k', name:'علاگة كبير', unit:'كيس', price:55000, box:20, pu:'كيلو', spec:'علاگة كبير · 20 كيلو بالكيس', note:1},
   {id:'ts1000', g:'ts', name:'علاگة صيدلية تيشيرت — 1000 قطعة', o:'1000 قطعة', unit:'ربطة', price:16500, box:1000, note:1},
   {id:'ts2000', g:'ts', name:'علاگة صيدلية تيشيرت — 2000 قطعة', o:'2000 قطعة', unit:'ربطة', price:32000, box:2000, note:1},
   {id:'tote0', cls:'t', name:'توت باگ — بنفسجي', unit:'قطعة', price:1000, box:1, spec:'شنطة قماش مطبوعة · بنفسجي / وردي', v:'بنفسجي'},
@@ -177,7 +178,7 @@ const PRODUCTS = [
   {id:'tote2', cls:'t', name:'توت باگ — بيج', unit:'قطعة', price:1000, box:1, spec:'شنطة قماش مطبوعة · بيج', v:'بيج'}
 ];
 const LOGO_URL = 'img/logo.webp';
-const IMGS = {fayf:'img/fayf.webp', bag:'img/bag.webp', sponge:'img/sp.webp', ph1:'img/ph1.webp', ph2:'img/ph2.webp', tsA:'img/tsA.webp', tsB:'img/tsB.webp'};
+const IMGS = {fayf:'img/fayf.webp', bag:'img/bag.webp', sponge:'img/sp.webp', big:'img/big.webp', ph1:'img/ph1.webp', ph2:'img/ph2.webp', tsA:'img/tsA.webp', tsB:'img/tsB.webp'};
 if(LOGO_URL) document.getElementById('logo').innerHTML='<img src="'+LOGO_URL+'" alt="كيبلر">';
 const TG = {token:BOT_TOKEN, chat:CHAT_ID};
 const tgReady = (async()=>{ if(!CONFIG_URL) return;
@@ -277,7 +278,7 @@ function fillSG(){
 }
 $('shop').addEventListener('input',fillSG);
 $('sg').onclick=e=>{ const b=e.target.closest('[data-pick]'); if(b){ pickShop(Number(b.dataset.pick)); $('sg').innerHTML=''; } };
-const qty = {fayf:0, bag:0, pharm:0, sponge:0, ts1000:0, ts2000:0, tote0:0, tote1:0, tote2:0};
+const qty = {fayf:0, bag:0, pharm:0, big:0, sponge:0, ts1000:0, ts2000:0, tote0:0, tote1:0, tote2:0};
 let shownTotal=0, raf;
 function animateTotal(to){
   cancelAnimationFrame(raf); const from=shownTotal, t0=performance.now();
@@ -299,7 +300,7 @@ function render(){
     <img class="pic" src="${IMGS[p.imgs?p.imgs[0]:p.id]}" alt="${p.name}">${p.imgs?`<div class="tv">${p.imgs.map((k,i)=>`<img src="${IMGS[k]}" alt="" data-t="${k}" class="${i?'':'sel'}">`).join('')}</div>`:''}
     <div class="top">
       <div><h3>${p.name}</h3><div class="spec">${p.spec||p.unit+' '+p.box+' علبة · 600 سحبة للعلبة'}</div></div>
-      <div class="price"><b>${fmt(p.price)}</b><small>للـ${p.unit==='رزمة'?'رزمة':p.unit} · ${fmt(Math.round(p.price/p.box))} ${p.note?'للقطعة':'للعلبة'}</small></div>
+      <div class="price"><b>${fmt(p.price)}</b><small>للـ${p.unit==='رزمة'?'رزمة':p.unit} · ${fmt(Math.round(p.price/p.box))} ${p.note?'لل'+(p.pu||'قطعة'):'للعلبة'}</small></div>
     </div>
     <div class="stack" id="s_${p.id}"></div>
     <div class="row">${stepper(p)}<div class="line">المبلغ <b id="l_${p.id}">0</b></div></div>
@@ -374,7 +375,7 @@ $('send').addEventListener('click',async()=>{
   $('toast').textContent='';
   const v=check(); if(!v){ $('form').scrollIntoView({behavior:'smooth'}); return; }
   const total=update();
-  const rep=$('rep').value.trim(), bagTxt=PRODUCTS.filter(p=>p.note&&qty[p.id]).map(p=>`${p.name}: ${qty[p.id]} ${p.unit} (${qty[p.id]*p.box} قطعة) × ${fmt(p.price)} = ${fmt(qty[p.id]*p.price)}`).join(' | '), note=[$('note').value.trim(),bagTxt].filter(Boolean).join(' | ');
+  const rep=$('rep').value.trim(), bagTxt=PRODUCTS.filter(p=>p.note&&qty[p.id]).map(p=>`${p.name}: ${qty[p.id]} ${p.unit} (${qty[p.id]*p.box} ${p.pu||'قطعة'}) × ${fmt(p.price)} = ${fmt(qty[p.id]*p.price)}`).join(' | '), note=[$('note').value.trim(),bagTxt].filter(Boolean).join(' | ');
   const btn=$('send'); btn.disabled=true; btn.textContent='جاري الإرسال…';
   let saved=null;
   const items=PRODUCTS.filter(p=>p.v&&qty[p.id]).map(p=>({p:'tote',v:p.v,q:qty[p.id]}));

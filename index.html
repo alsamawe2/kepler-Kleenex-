@@ -18,18 +18,19 @@
 *{box-sizing:border-box;margin:0}
 html{scroll-padding-bottom:120px}
 body{font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;background:radial-gradient(900px 420px at 50% -80px,#16233a,transparent),var(--bg);background-repeat:no-repeat;color:var(--ink);line-height:1.6;padding-bottom:120px;min-height:100vh}
-.roles{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin:6px 0 4px}
-.roles button{flex:1;padding:11px 0;border:0;border-radius:10px;background:none;color:var(--mute);font:500 15px inherit;cursor:pointer}
-.roles .on{background:#0e1522;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.roles{display:flex;gap:8px}
+.roles button{width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line);background:#0e1522;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.roles svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 header{padding:30px 0 10px}
-.hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.inst{display:none;margin-inline-start:auto;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0e1522;color:var(--ink);font:500 14px inherit;cursor:pointer}
-.logo{width:64px;height:64px;border-radius:50%;background:#1c1c1e;flex:none;overflow:hidden;box-shadow:0 0 0 2px #e8eef7,0 0 0 5px rgba(79,140,255,.28),0 8px 30px rgba(79,140,255,.3)}
+.hd{display:flex;align-items:center;gap:8px}
+.hd>div:nth-child(2){flex:1;min-width:0}
+.inst{display:none;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0e1522;color:var(--ink);font:500 14px inherit;cursor:pointer}
+.logo{width:52px;height:52px;border-radius:50%;background:#1c1c1e;flex:none;overflow:hidden;box-shadow:0 0 0 2px #e8eef7,0 0 0 5px rgba(79,140,255,.28),0 8px 30px rgba(79,140,255,.3)}
 .logo span{font:700 30px inherit;color:#0a0e16}
 .logo img{width:100%;height:100%;object-fit:contain}
-header h1{font-size:26px;font-weight:700;letter-spacing:0}
-header p{color:var(--mute);font-size:15px}
+header h1{font-size:20px;font-weight:700;letter-spacing:0}
+header p{color:var(--mute);font-size:13px}
 h2{font-size:17px;margin:28px 0 12px;color:var(--mute);font-weight:500}
 .prod{position:relative;overflow:hidden;background:var(--card);border-radius:18px;border:1px solid var(--line);padding:18px;margin-bottom:14px;transition:border-color .25s,box-shadow .25s;--mx:50%;--my:0}
 .prod.l{--c:var(--lona)}.prod.f{--c:var(--fayf)}.prod.t{--c:#b08cff}
@@ -96,8 +97,8 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 <div><h1>كيبلر للتجارة العامة</h1><p>جملة للمحلات والمطاعم بكربلاء</p></div>
 <button class="inst" id="inst" type="button">ثبّت التطبيق</button>
 <button class="acct" id="acct" type="button">دخول</button>
+<div class="roles" id="roles"><button data-r="rep" title="مندوب" aria-label="مندوب"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button><button data-r="admin" title="الإدارة" aria-label="الإدارة"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></button></div>
 </div></header>
-<div class="wrap"><div class="roles" id="roles"><button class="on" data-r="shop">طلب كمحل</button><button data-r="rep">مندوب</button><button data-r="admin">الإدارة</button></div></div>
 
 <main class="wrap">
 <div class="done" id="done"><h2>وصل طلبك</h2><p id="doneTxt"></p><p class="spec">راح نتصل بيك لتأكيد الطلب. الدفع عند الاستلام.</p></div>

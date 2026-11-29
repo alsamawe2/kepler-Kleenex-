@@ -134,7 +134,7 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 let S=null; try{ S=JSON.parse(localStorage.getItem('kk_rep_sess')||'null'); }catch(e){}
 let Q=[]; try{ Q=JSON.parse(localStorage.getItem('kk_q')||'[]'); }catch(e){}
 let items=[], TV=['بنفسجي','أخضر','بيج'], me=null, shops=[], orders=[], visits=[], prods=[], tab='today', rng='today', cur=null, loc=null;
-const qty={lona:0,fayf:0};
+const qty={fayf:0};
 
 function raw(path,opt,tok){
   return fetch(SUPABASE_URL+path,{...opt,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json',...((opt&&opt.headers)||{})}});
@@ -180,7 +180,7 @@ async function load(){
     if(!me.active){ $('login').hidden=true; $('app').hidden=true; $('nav').hidden=true; $('pend').hidden=false; return; }
     $('pend').hidden=true;
     shops=sh; orders=od; visits=vs;
-    prods=pr.flatMap(p=>p.id==='tote'?TV.map((v,i)=>({id:'tote'+i,name:p.name+' — '+v,price:p.price,v:v,unit:'قطعة'})):[p]);
+    prods=pr.filter(p=>p.id!=='lona').flatMap(p=>p.id==='tote'?TV.map((v,i)=>({id:'tote'+i,name:p.name+' — '+v,price:p.price,v:v,unit:'قطعة'})):[p]);
     try{ items=await api('/rest/v1/order_items?select=*&limit=3000'); }catch(e){ items=[]; } fillAreas();
     $('login').hidden=true; $('app').hidden=false; $('nav').hidden=false;
     $('who').textContent=me.name; $('today').textContent=DAYS[new Date().getDay()]+' · '+new Date().toLocaleDateString('en-GB');
@@ -252,7 +252,7 @@ function drawOrders(){
   $('olist').innerHTML=list.length?list.map(o=>{
     const d=new Date(o.created_at), dt=d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
     return `<div class="oc ${o.status}"><div class="r1"><b>#${o.id} ${esc(o.shop_name)}</b><span class="tag">${LBL[o.status]}</span></div>
-      <div>لونا ${o.lona_qty} · فايف ${o.fayf_qty}${items.filter(i=>i.order_id===o.id).map(i=>' · توت '+esc(i.variant)+' '+i.qty).join('')} — <b>${fmt(o.total)}</b></div><div class="mute">${dt}</div>
+      <div>${o.lona_qty?'لونا '+o.lona_qty+' · ':''}فايف ${o.fayf_qty}${items.filter(i=>i.order_id===o.id).map(i=>' · توت '+esc(i.variant)+' '+i.qty).join('')} — <b>${fmt(o.total)}</b></div><div class="mute">${dt}</div>
       ${o.status!=='canceled'?`<div class="acts"><button class="btn" data-share="${o.id}">مشاركة الوصل</button>${o.status==='new'?`<button class="btn" data-cancel="${o.id}">إلغاء الطلب</button>`:''}</div>`:''}</div>`;}).join(''):'<div class="empty">ما كو طلبات</div>';
 }
 
@@ -275,7 +275,7 @@ $('oprods').addEventListener('input',e=>{ if(e.target.tagName!=='INPUT') return;
 const newKey=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
 $('osend').onclick=async()=>{
   if(!prods.reduce((a,p)=>a+(qty[p.id]||0),0)){ $('oerr').textContent='اختار كمية'; return; }
-  const job={key:newKey(),customer:cur.id,lona:qty.lona,fayf:qty.fayf,note:$('onote').value.trim(),shop:cur.shop_name,items:prods.filter(p=>p.v&&qty[p.id]).map(p=>({p:'tote',v:p.v,q:qty[p.id]}))};
+  const job={key:newKey(),customer:cur.id,lona:0,fayf:qty.fayf,note:$('onote').value.trim(),shop:cur.shop_name,items:prods.filter(p=>p.v&&qty[p.id]).map(p=>({p:'tote',v:p.v,q:qty[p.id]}))};
   $('osend').disabled=true; $('oerr').textContent='';
   try{
     const r=await send(job);
@@ -327,7 +327,7 @@ $('n_save').onclick=async()=>{
 document.addEventListener('click',async e=>{
   const sh=e.target.closest('[data-share]');
   if(sh){ const o=orders.find(x=>String(x.id)===sh.dataset.share); if(!o) return;
-    const t='وصل طلب #'+o.id+' - كيبلر للتجارة العامة\nالمحل: '+o.shop_name+'\nلونا: '+o.lona_qty+' × '+fmt(o.lona_price)+'\nفايف ستار: '+o.fayf_qty+' × '+fmt(o.fayf_price)+'\nالمجموع: '+fmt(o.total)+' د.ع\nالدفع عند الاستلام';
+    const t='وصل طلب #'+o.id+' - كيبلر للتجارة العامة\nالمحل: '+o.shop_name+''+(o.lona_qty?'\nلونا: '+o.lona_qty+' × '+fmt(o.lona_price):'')+'\nفايف ستار: '+o.fayf_qty+' × '+fmt(o.fayf_price)+'\nالمجموع: '+fmt(o.total)+' د.ع\nالدفع عند الاستلام';
     if(navigator.share) navigator.share({text:t}).catch(()=>{}); else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); return; }
   const c=e.target.closest('[data-close]'); if(c){ $(c.dataset.close).hidden=true; return; }
   const a=e.target.closest('[data-a]'); if(a){ const id=Number(a.dataset.id);

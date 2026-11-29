@@ -233,7 +233,7 @@ function drawOrders(){
       <div class="r1"><b>#${o.id} ${esc(o.shop_name)}</b><span class="tag">${LBL[o.status]}</span></div>
       <div><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
       <div>${esc(o.address)}</div>
-      <div>لونا ${o.lona_qty} · فايف ${o.fayf_qty}${itxt(o)} — <b>${fmt(o.total)}</b> د.ع</div>
+      <div>${o.lona_qty?'لونا '+o.lona_qty+' · ':''}فايف ${o.fayf_qty}${itxt(o)} — <b>${fmt(o.total)}</b> د.ع</div>
       <div class="mute">المندوب: ${esc(o.rep_name)||'—'} · ${dt}${o.note?' · '+esc(o.note):''}</div>
       <div class="acts">
         <button class="btn" data-print="${o.id}">طباعة</button>

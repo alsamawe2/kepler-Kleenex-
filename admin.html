@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://yuxfdjovcxhjcsxojvcw.supabase.co https://api.telegram.org; frame-src 'self' about: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0e16">
 <link rel="manifest" href="manifest.json">
@@ -375,9 +377,9 @@ $('rlist').onclick=async e=>{ const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.ract){ try{ await api('/rest/v1/reps?id=eq.'+b.dataset.ract,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:b.dataset.act==='1'})}); await load(); }catch(err){ $('rerr').textContent='ما تغيّرت الحالة'; } } };
 
 $('go').onclick=async()=>{
-  $('lerr').textContent='';
-  try{ await auth({email:$('em').value.trim(),password:$('pw').value},'password'); $('pw').value=''; await load(); }
-  catch(e){ $('lerr').textContent=e.message; }
+  $('lerr').textContent=Guard.msg('adm'); if($('lerr').textContent) return;
+  try{ await auth({email:$('em').value.trim(),password:$('pw').value},'password'); $('pw').value=''; Guard.ok('adm'); await load(); }
+  catch(e){ Guard.fail('adm'); $('lerr').textContent=e.message; }
 };
 $('out').onclick=logout; $('ref').onclick=load;
 const TITLES={home:'كيبلر للتجارة العامة',orders:'الطلبات',reps:'المندوبين',shops:'المحلات',sales:'المبيعات',fin:'المالية',stock:'المخزون'};

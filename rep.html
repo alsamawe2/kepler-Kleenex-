@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://yuxfdjovcxhjcsxojvcw.supabase.co https://api.telegram.org; frame-src 'self' about: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0e16">
 <link rel="manifest" href="manifest.json">
@@ -350,10 +352,12 @@ async function toEmail(v){ v=v.replace(/\s/g,'');
   return v.toLowerCase(); }
 document.addEventListener('click',e=>{ const a=e.target.closest('[data-m]'); if(a){ e.preventDefault(); setMode(a.dataset.m); } });
 $('go').onclick=async()=>{
-  const L=$('lerr'); L.textContent=''; L.style.color=''; $('go').disabled=true;
+  const L=$('lerr'); L.textContent=''; L.style.color='';
+  if(mode==='log'&&Guard.left('rep')){ L.textContent=Guard.msg('rep'); return; }
+  $('go').disabled=true;
   try{
     if(mode==='log'){
-      const email=await toEmail($('em').value); await auth({email,password:$('pw').value},'password'); $('pw').value=''; await load();
+      const email=await toEmail($('em').value); try{ await auth({email,password:$('pw').value},'password'); }catch(e){ Guard.fail('rep'); throw e; } Guard.ok('rep'); $('pw').value=''; await load();
     }else if(mode==='reg'){
       const name=$('r_name').value.trim(), phone=$('r_phone').value.replace(/\s/g,''), email=$('r_em').value.trim().toLowerCase(), pw=$('r_pw').value;
       if(name.length<3||!/^07\d{9}$/.test(phone)||!/^\S+@\S+\.\S+$/.test(email)||pw.length<8) throw new Error('عبّي كل الخانات: اسم، رقم 11 خانة يبدأ بـ07، إيميل صحيح، وكلمة سر 8 خانات أو أكثر');

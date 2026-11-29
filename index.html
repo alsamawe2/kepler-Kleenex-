@@ -2,7 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://yuxfdjovcxhjcsxojvcw.supabase.co https://api.telegram.org; frame-src 'self' about: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <title>كيبلر للتجارة العامة</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a0e16">
@@ -92,6 +94,40 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .rl span,.picked span{color:var(--mute)}
 .picked{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:#0b2a1f;border:1px solid var(--fayf)}
 .picked span{color:var(--ink);font-weight:700}
+/* ===== موبايل: كروت مضغوطة ===== */
+button,.pic,.tv img{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.prod{display:grid;grid-template-columns:92px 1fr;gap:4px 12px;padding:12px;margin-bottom:10px;border-radius:16px;align-items:start}
+.prod::before{display:none}
+.prod .pic{grid-column:1;grid-row:1/3;width:92px;height:92px;aspect-ratio:1;margin:0;border-radius:12px;object-fit:cover;object-position:center}
+.prod.b .pic,.prod.p .pic,.prod.s .pic{aspect-ratio:1}
+.prod .top{grid-column:2;grid-row:1;display:block}
+.prod .top h3{font-size:16px;line-height:1.35}
+.prod .spec{font-size:12px;line-height:1.4}
+.prod .price{text-align:start;margin-top:2px}
+.prod .price b{font-size:17px}
+.prod .price small{display:inline;font-size:11px;margin-inline-start:6px}
+.prod .stack{display:none}
+.prod>.row:not(.vr){grid-column:1/-1;grid-row:3;margin-top:4px}
+.prod .tv{grid-column:1/-1;grid-row:3;margin:2px 0 4px;gap:6px}
+.prod .tv img{width:40px;height:40px}
+.prod .vr{grid-column:1/-1}
+.prod .tv~.vr:first-of-type{margin-top:2px}
+.step{gap:6px}
+.step button{width:40px;height:40px;border-radius:11px;font-size:20px}
+.step input{width:56px;height:40px;font-size:17px;border-radius:11px}
+.line{font-size:13px}
+.vr{padding:6px 8px!important;border-radius:10px;margin-top:2px}
+.vr>b{font-size:14px}.vr .line{min-width:58px;text-align:start}.vr .step{flex:none}
+h2{margin:20px 0 10px;font-size:15px}
+header{padding:16px 0 4px}
+label{margin:10px 0 4px;font-size:13px}
+.f input,.f textarea{padding:11px;border-radius:11px}
+.bar{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+.send{height:48px;padding:0 22px;font-size:16px}
+.sum b{font-size:19px}
+.prod .tv~.row:not(.vr){grid-row:4}
+header h1{font-size:17px}header p{font-size:11.5px;line-height:1.4}
+.logo{width:44px;height:44px}.acct{padding:8px 12px;font-size:13px}.roles button{width:34px;height:34px}
 </style>
 </head>
 <body>
@@ -128,6 +164,7 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 <label for="rep">اسم المندوب (إذا موجود)</label><input id="rep">
 <label for="note">ملاحظات</label><input id="note">
 </div>
+<input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:fixed;top:-200px;right:0;width:1px;height:1px;opacity:0;pointer-events:none">
 <div class="toast" id="toast" role="alert"></div>
 <div class="sheet" id="asheet" hidden><div>
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">حسابي</b><button class="x" id="aclose" type="button">إغلاق</button></div>
@@ -244,12 +281,12 @@ $('shop').addEventListener('input',()=>{ fillSL(); refreshShops(); });
 $('sl').onclick=e=>{ const b=e.target.closest('[data-pick2]'); if(b){ pickShop(Number(b.dataset.pick2)); $('sl').innerHTML=''; } };
 $('unpick').onclick=unpick; $('rbx').onclick=repOut; $('a_logout').onclick=repOut;
 $('a_go').onclick=async()=>{
-  const E=$('a_err'); E.textContent=''; $('a_go').disabled=true;
+  const E=$('a_err'); E.textContent=Guard.msg('idx'); if(E.textContent) return; $('a_go').disabled=true;
   try{
     if(!SUPABASE_URL) throw new Error('النظام غير مربوط بعد');
     let id=$('a_id').value.replace(/\s/g,'');
     if(/^07\d{9}$/.test(id)){ const em=await sb('login_email',{p_phone:id}); if(!em) throw new Error('الرقم غير مسجل'); id=em; }
-    const t=await authTok({email:id.toLowerCase(),password:$('a_pw').value},'password');
+    let t; try{ t=await authTok({email:id.toLowerCase(),password:$('a_pw').value},'password'); }catch(x){ Guard.fail('idx'); throw x; } Guard.ok('idx');
     $('a_pw').value='';
     if(ROLE==='admin'){ localStorage.setItem('kk_sess',JSON.stringify(t)); location.href='admin.html'; return; }
     RS=t; localStorage.setItem('kk_rep_sess',JSON.stringify(t));
@@ -359,7 +396,7 @@ function check(){
   return Object.values(e).every(x=>!x)?v:null;
 }
 
-let looked='';
+let looked='', lastOrder=0;
 $('phone').addEventListener('input',async()=>{
   const ph=$('phone').value.replace(/\s/g,'');
   $('e_phone').textContent=''; $('e_phone').style.color='';
@@ -373,8 +410,10 @@ $('phone').addEventListener('input',async()=>{
 });
 $('send').addEventListener('click',async()=>{
   $('toast').textContent='';
+  if($('hp').value) return;
+  if(Date.now()-lastOrder<15000){ $('toast').textContent='انتظر شوي قبل ما ترسل طلب ثاني.'; return; }
   const v=check(); if(!v){ $('form').scrollIntoView({behavior:'smooth'}); return; }
-  const total=update();
+  const total=update(); lastOrder=Date.now();
   const rep=$('rep').value.trim(), bagTxt=PRODUCTS.filter(p=>p.note&&qty[p.id]).map(p=>`${p.name}: ${qty[p.id]} ${p.unit} (${qty[p.id]*p.box} ${p.pu||'قطعة'}) × ${fmt(p.price)} = ${fmt(qty[p.id]*p.price)}`).join(' | '), note=[$('note').value.trim(),bagTxt].filter(Boolean).join(' | ');
   const btn=$('send'); btn.disabled=true; btn.textContent='جاري الإرسال…';
   let saved=null;

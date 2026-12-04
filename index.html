@@ -119,6 +119,11 @@ label{margin:10px 0 4px;font-size:13px}
 .sum b{font-size:19px}
 header h1{font-size:17px}header p{font-size:11.5px;line-height:1.4}
 .logo{width:44px;height:44px}.acct{padding:8px 12px;font-size:13px}
+
+/* سرعة: هيكل تحميل للصور */
+.pic,.tv img{background:linear-gradient(100deg,#ececf1 30%,#f7f7fa 50%,#ececf1 70%);background-size:200% 100%;animation:kshim 1.2s linear infinite}
+@keyframes kshim{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.pic,.tv img{animation:none}}
 </style>
 </head>
 <body>
@@ -329,7 +334,7 @@ function render(){
   const T=PRODUCTS.filter(p=>p.v), TS=PRODUCTS.filter(p=>p.g==='ts'), P=PRODUCTS.filter(p=>!p.v&&!p.g);
   $('list').innerHTML = P.map(p => `
   <div class="prod ${p.cls}" id="c_${p.id}">
-    <img class="pic" src="${IMGS[p.imgs?p.imgs[0]:p.id]}" alt="${p.name}">${p.imgs?`<div class="tv">${p.imgs.map((k,i)=>`<img src="${IMGS[k]}" alt="" data-t="${k}" class="${i?'':'sel'}">`).join('')}</div>`:''}
+    <img loading="lazy" decoding="async" class="pic" src="${IMGS[p.imgs?p.imgs[0]:p.id]}" alt="${p.name}">${p.imgs?`<div class="tv">${p.imgs.map((k,i)=>`<img loading="lazy" decoding="async" src="${IMGS[k]}" alt="" data-t="${k}" class="${i?'':'sel'}">`).join('')}</div>`:''}
     <div class="top">
       <div><h3>${p.name}</h3><div class="spec">${p.spec||p.unit+' '+p.box+' علبة · 600 سحبة للعلبة'}</div></div>
       <div class="price"><b>${fmt(p.price)}</b><small>للـ${p.unit==='رزمة'?'رزمة':p.unit} · ${fmt(Math.round(p.price/p.box))} ${p.note?'لل'+(p.pu||'قطعة'):'للعلبة'}</small></div>
@@ -338,15 +343,15 @@ function render(){
     <div class="row">${stepper(p)}<div class="line">المبلغ <b id="l_${p.id}">0</b></div></div>
   </div>`).join('') + (T.length?`
   <div class="prod t" id="tg">
-    <img class="pic" id="tpic" src="${IMGS[T[0].id]}" alt="توت باگ">
-    <div class="tv">${T.map((p,i)=>`<img src="${IMGS[p.id]}" alt="${p.v}" data-t="${p.id}" class="${i?'':'sel'}">`).join('')}</div>
+    <img loading="lazy" decoding="async" class="pic" id="tpic" src="${IMGS[T[0].id]}" alt="توت باگ">
+    <div class="tv">${T.map((p,i)=>`<img loading="lazy" decoding="async" src="${IMGS[p.id]}" alt="${p.v}" data-t="${p.id}" class="${i?'':'sel'}">`).join('')}</div>
     <div class="top"><div><h3>توت باگ</h3><div class="spec">شنطة قماش مطبوعة · اختار اللون</div></div>
     <div class="price"><b>${fmt(T[0].price)}</b><small>للقطعة</small></div></div>
     ${T.map(p=>`<div class="row vr" id="c_${p.id}"><b>${p.v}</b>${stepper(p)}<div class="line"><b id="l_${p.id}">0</b></div></div>`).join('')}
   </div>`:'') + (TS.length?`
   <div class="prod s" id="tsg">
-    <img class="pic" src="${IMGS.tsA}" alt="علاگة صيدلية تيشيرت">
-    <div class="tv">${['tsA','tsB'].map((k,i)=>`<img src="${IMGS[k]}" alt="" data-t="${k}" class="${i?'':'sel'}">`).join('')}</div>
+    <img loading="lazy" decoding="async" class="pic" src="${IMGS.tsA}" alt="علاگة صيدلية تيشيرت">
+    <div class="tv">${['tsA','tsB'].map((k,i)=>`<img loading="lazy" decoding="async" src="${IMGS[k]}" alt="" data-t="${k}" class="${i?'':'sel'}">`).join('')}</div>
     <div class="top"><div><h3>علاگة صيدلية تيشيرت</h3><div class="spec">اختار الكمية</div></div>
     <div class="price"><b>${fmt(TS[0].price)}</b><small>لأقل ربطة</small></div></div>
     ${TS.map(p=>`<div class="row vr" id="c_${p.id}"><b style="width:auto;flex:1;white-space:nowrap">${p.o}</b>${stepper(p)}<div class="line"><b id="l_${p.id}">0</b></div></div>`).join('')}

@@ -55,7 +55,7 @@ a{color:var(--blue);text-decoration:none}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;overflow-x:auto}
 h2{font-size:16px;margin:4px 0 8px}
 .empty{color:var(--mute);text-align:center;padding:30px 0}
-body{background:radial-gradient(800px 360px at 50% -60px,#16233a,transparent),var(--bg);background-repeat:no-repeat;min-height:100vh}
+body{background:var(--bg);background-repeat:no-repeat;min-height:100vh}
 .hl{display:flex;align-items:center;gap:10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .tile{position:relative;overflow:hidden;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;color:var(--ink);font:inherit;cursor:pointer;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .12s,border-color .2s}
@@ -72,7 +72,7 @@ body{background:radial-gradient(800px 360px at 50% -60px,#16233a,transparent),va
 </head>
 <body>
 <div class="wrap">
-<div class="login" id="login" hidden>
+<div class="login" id="login" role="main" hidden>
   <h1>دخول الإدارة</h1>
   <input id="em" type="email" placeholder="الإيميل" autocomplete="username">
   <input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password">
@@ -81,7 +81,7 @@ body{background:radial-gradient(800px 360px at 50% -60px,#16233a,transparent),va
   <div class="mute" style="margin-top:12px;text-align:center"><a href="./" onclick="try{localStorage.removeItem('kk_role')}catch(e){}">الصفحة الرئيسية</a></div>
 </div>
 
-<div id="app" hidden>
+<div id="app" role="main" hidden>
   <div class="top"><div class="hl"><button class="btn" id="back" hidden>← الرئيسية</button><h1 id="ttl">كيبلر للتجارة العامة</h1></div>
     <div><button class="btn" id="ref">تحديث</button> <button class="btn" id="out">خروج</button></div></div>
   <div class="warn" id="warn" hidden></div>
@@ -456,14 +456,18 @@ function printSheet(){
   if(!L.length){ alert('ما كو طلبات جديدة'); return; }
   const HL=L.some(o=>o.lona_qty), lo=L.reduce((a,o)=>a+o.lona_qty,0), fa=L.reduce((a,o)=>a+o.fayf_qty,0), tot=L.reduce((a,o)=>a+o.total,0);
   const rows=L.map((o,i)=>`<tr><td>${i+1}</td><td>#${o.id}</td><td style="text-align:start">${esc(o.shop_name)}<br>${esc(o.phone)}</td><td style="text-align:start">${esc(o.address)}</td>${HL?'<td>'+o.lona_qty+'</td>':''}<td>${o.fayf_qty}</td><td>${fmt(o.total)}</td><td>☐</td></tr>`).join('');
-  printHTML(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قائمة التوصيل</title><style>@page{size:A4;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#000;font-size:13px}h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #000;padding:5px;text-align:center}.t{font-weight:700;font-size:15px}/* ===== native-feel ===== */
+  printHTML(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قائمة التوصيل</title><style>@page{size:A4;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#000;font-size:13px}h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #000;padding:5px;text-align:center}.t{font-weight:700;font-size:15px}/* ===== audit-fixes ===== */
+.btn,button.tile{min-height:44px}
+.links a{display:inline-block;padding:12px 6px}
+a[href^="tel:"]{display:inline-block;padding:10px 0}
+/* ===== native-feel ===== */
 :root{--eo:cubic-bezier(.23,1,.32,1)}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 input,textarea,select{font-size:16px}
 button,a,[role=button],label,.seg button{touch-action:manipulation}
 button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s var(--eo),background-color .16s,opacity .16s}
 button:active:not(:disabled),[role=button]:active{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}button:active:not(:disabled),[role=button]:active{transform:none}}
 </style></head><body>
 <h1>كيبلر للتجارة العامة: قائمة التوصيل</h1><div>${new Date().toLocaleDateString('en-GB')} · ${L.length} طلب</div>
 <table><tr><th>#</th><th>الطلب</th><th>المحل</th><th>العنوان</th>${HL?'<th>لونا</th>':''}<th>فايف</th><th>المبلغ</th><th>تم</th></tr>${rows}</table>

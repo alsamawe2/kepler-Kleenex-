@@ -59,6 +59,10 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 .toast{position:fixed;inset:auto 16px 80px;background:#0e1522;border:1px solid var(--green);border-radius:12px;padding:12px;text-align:center;z-index:30}
 .toast.bad{border-color:var(--red)}
 .q{background:#2a2110;border:1px solid var(--amber);color:var(--amber);border-radius:12px;padding:8px 12px;font-size:13px;margin:8px 0}
+/* ===== audit-fixes ===== */
+.btn,button.tile{min-height:44px}
+.links a{display:inline-block;padding:12px 6px}
+a[href^="tel:"]{display:inline-block;padding:10px 0}
 /* ===== native-feel ===== */
 :root{--eo:cubic-bezier(.23,1,.32,1)}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
@@ -66,12 +70,12 @@ input,textarea,select{font-size:16px}
 button,a,[role=button],label,.seg button{touch-action:manipulation}
 button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s var(--eo),background-color .16s,opacity .16s}
 button:active:not(:disabled),[role=button]:active{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}button:active:not(:disabled),[role=button]:active{transform:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="login" id="login" hidden>
+<div class="login" id="login" role="main" hidden>
   <h1 id="lt">دخول المندوب</h1>
   <div id="f_log">
     <input id="em" placeholder="رقم الهاتف أو الإيميل" autocomplete="username">
@@ -89,9 +93,9 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.97)}
   <div class="err" id="lerr"></div>
   <div class="links"><a href="#" data-m="reg">تسجيل مندوب جديد</a> · <a href="#" data-m="rec">نسيت كلمة السر؟</a> · <a href="#" data-m="log">دخول</a><br><br><a href="./" onclick="try{localStorage.removeItem('kk_role')}catch(e){}">الصفحة الرئيسية</a></div>
 </div>
-<div class="login" id="pend" hidden><h1>بانتظار الموافقة</h1><p class="mute">استلمنا طلبك. تكدر تدخل لما توافق عليك الإدارة.</p>
+<div class="login" id="pend" role="main" hidden><h1>بانتظار الموافقة</h1><p class="mute">استلمنا طلبك. تكدر تدخل لما توافق عليك الإدارة.</p>
   <button class="btn" id="pref" style="width:100%;margin-top:12px">تحديث</button><button class="btn" id="pout" style="width:100%;margin-top:8px">خروج</button></div>
-<div id="app" hidden>
+<div id="app" role="main" hidden>
   <div class="top"><div><h1 id="who">مندوب كيبلر</h1><small id="today"></small></div><button class="btn" id="out">خروج</button></div>
   <div class="q" id="qbar" hidden></div>
   <div id="v_today"></div>

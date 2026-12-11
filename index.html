@@ -120,10 +120,13 @@ header h1{font-size:20px}header p{font-size:14px;line-height:1.4}
 .logo{width:44px;height:44px}.acct{padding:8px 12px;font-size:13px}
 
 /* سرعة: هيكل تحميل للصور */
-.pic,.tv img{background:linear-gradient(100deg,#ececf1 30%,#f7f7fa 50%,#ececf1 70%);background-size:200% 100%;animation:kshim 1.2s linear infinite}
+.pic,.tv img{background:linear-gradient(100deg,#141c2b 30%,#1d2739 50%,#141c2b 70%);background-size:200% 100%;animation:kshim 1.2s linear infinite}
 @keyframes kshim{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.pic,.tv img{animation:none}}
 /* ===== audit-fixes ===== */
+:focus-visible{outline:2px solid #4f8cff;outline-offset:2px}
+input:focus-visible,textarea:focus-visible{outline:0}
+
 .btn,button.tile{min-height:44px}
 .links a{display:inline-block;padding:12px 6px}
 a[href^="tel:"]{display:inline-block;padding:10px 0}

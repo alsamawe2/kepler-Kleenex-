@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://yuxfdjovcxhjcsxojvcw.supabase.co https://api.telegram.org; frame-src 'self' about: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -456,7 +456,15 @@ function printSheet(){
   if(!L.length){ alert('ما كو طلبات جديدة'); return; }
   const HL=L.some(o=>o.lona_qty), lo=L.reduce((a,o)=>a+o.lona_qty,0), fa=L.reduce((a,o)=>a+o.fayf_qty,0), tot=L.reduce((a,o)=>a+o.total,0);
   const rows=L.map((o,i)=>`<tr><td>${i+1}</td><td>#${o.id}</td><td style="text-align:start">${esc(o.shop_name)}<br>${esc(o.phone)}</td><td style="text-align:start">${esc(o.address)}</td>${HL?'<td>'+o.lona_qty+'</td>':''}<td>${o.fayf_qty}</td><td>${fmt(o.total)}</td><td>☐</td></tr>`).join('');
-  printHTML(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قائمة التوصيل</title><style>@page{size:A4;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#000;font-size:13px}h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #000;padding:5px;text-align:center}.t{font-weight:700;font-size:15px}</style></head><body>
+  printHTML(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قائمة التوصيل</title><style>@page{size:A4;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#000;font-size:13px}h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #000;padding:5px;text-align:center}.t{font-weight:700;font-size:15px}/* ===== native-feel ===== */
+:root{--eo:cubic-bezier(.23,1,.32,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+input,textarea,select{font-size:16px}
+button,a,[role=button],label,.seg button{touch-action:manipulation}
+button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s var(--eo),background-color .16s,opacity .16s}
+button:active:not(:disabled),[role=button]:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style></head><body>
 <h1>كيبلر للتجارة العامة: قائمة التوصيل</h1><div>${new Date().toLocaleDateString('en-GB')} · ${L.length} طلب</div>
 <table><tr><th>#</th><th>الطلب</th><th>المحل</th><th>العنوان</th>${HL?'<th>لونا</th>':''}<th>فايف</th><th>المبلغ</th><th>تم</th></tr>${rows}</table>
 <div class="t">للتحميل بالسيارة: ${lo?'لونا '+lo+' حزمة · ':''}فايف ${fa} كيس · المبالغ المطلوب تحصيلها ${fmt(tot)} د.ع</div></body></html>`);

@@ -124,6 +124,14 @@ header h1{font-size:17px}header p{font-size:11.5px;line-height:1.4}
 .pic,.tv img{background:linear-gradient(100deg,#ececf1 30%,#f7f7fa 50%,#ececf1 70%);background-size:200% 100%;animation:kshim 1.2s linear infinite}
 @keyframes kshim{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.pic,.tv img{animation:none}}
+/* ===== native-feel ===== */
+:root{--eo:cubic-bezier(.23,1,.32,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+input,textarea,select{font-size:16px}
+button,a,[role=button],label,.seg button{touch-action:manipulation}
+button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s var(--eo),background-color .16s,opacity .16s}
+button:active:not(:disabled),[role=button]:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>

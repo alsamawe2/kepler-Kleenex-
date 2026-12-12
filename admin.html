@@ -12,11 +12,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="إدارة كيبلر">
 <title>إدارة كيبلر للتجارة العامة</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0a0e16;--card:#121926;--ink:#e8eef7;--mute:#8a9ab0;--line:#1f2b3d;--blue:#4f8cff;--green:#2fd392;--red:#ff6b6b;--amber:#f2b84b}
 *{box-sizing:border-box;margin:0}
-body{font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:40px}
+body{font-family:'Readex Pro',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:40px}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px}
 [hidden]{display:none!important}
 .top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 8px}
@@ -68,6 +68,61 @@ body{background:var(--bg);background-repeat:no-repeat;min-height:100vh}
 .warn{background:#2a1414;border:1px solid var(--red);border-radius:14px;padding:12px;margin:10px 0;font-size:14px}
 .warn code{display:block;margin-top:8px;padding:8px;background:#0e1522;border-radius:8px;direction:ltr;text-align:left;word-break:break-all;font-size:13px}
 .sc b{font-size:20px}
+/* ===== تصميم لوحة الإدارة ===== */
+:root{--r:16px}
+.top{position:sticky;top:0;z-index:8;height:60px;padding:0;margin:0 -14px;padding-inline:14px;background:rgba(10,14,22,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top h1{font-size:19px;font-weight:700}
+.tabs{position:sticky;top:60px;z-index:7;margin:0 -14px 14px;padding:10px 14px;background:rgba(10,14,22,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .btn{white-space:nowrap;border-radius:99px;padding:8px 16px;background:transparent;color:var(--mute)}
+.tabs .btn.on{background:var(--blue);border-color:var(--blue);color:#04101c;box-shadow:none;font-weight:700}
+.cards{grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
+.sc{border-radius:var(--r);padding:14px}
+.sc.hero{grid-column:1/-1;padding:18px;background:var(--card);border-color:#26405f}
+.sc small{font-size:13px;margin-bottom:2px}
+.sc b{font-size:24px;font-weight:700}
+.sc.hero b{font-size:36px;color:var(--green);line-height:1.2}
+#s2::after{content:" د.ع";font-size:15px;font-weight:500;color:var(--mute)}
+#hello{margin-top:12px;font-size:14px}
+#alerts:not(:empty){margin-bottom:18px}
+#alerts:not(:empty)::before{content:"تحتاج انتباهك";display:block;color:var(--mute);font-size:13px;margin:0 2px 8px}
+.al{border-radius:14px;min-height:52px;gap:10px;font-size:15px;text-align:start}
+.al span{flex:1}.al b{min-width:30px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--amber) 16%,transparent);text-align:center;font-size:14px}
+.tile{border-radius:var(--r);min-height:126px;padding:16px;gap:10px;transition:border-color .2s,transform .16s var(--eo)}
+.tile::before{display:none}
+.tile svg{width:44px;height:44px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.tile b{font-size:17px}
+.oc{border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
+.oc.canceled{opacity:.65}
+.oc .nm{display:block;font-size:17px}
+.oc .ln{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.oc .amt{padding:10px 12px;border-radius:12px;background:#0e1522;font-size:14px}
+.oc .amt b{font-size:19px;font-variant-numeric:tabular-nums}.oc .amt small{font-size:12px;color:var(--mute);font-weight:500}
+.tag{font-weight:500}
+.tag.s-new{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 40%,transparent);background:color-mix(in srgb,var(--amber) 10%,transparent)}
+.tag.s-delivered{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent);background:color-mix(in srgb,var(--green) 10%,transparent)}
+.tag.s-canceled{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.acts{margin-top:2px}.acts .btn{padding:9px 14px}.acts .del{margin-inline-start:auto;color:var(--red)}
+.box{border-radius:var(--r)}
+h2{font-size:16px;margin:2px 0 10px}
+.chips .btn{border-radius:99px}
+.login{border-radius:20px;padding:26px 22px}
+/* ===== audit-fixes ===== */
+:focus-visible{outline:2px solid #4f8cff;outline-offset:2px}
+input:focus-visible,textarea:focus-visible{outline:0}
+
+.btn{font-family:inherit}.btn.pri{font-size:16px}
+.btn,button.tile{min-height:44px}
+.links a{display:inline-block;padding:12px 6px}
+a[href^="tel:"]{display:inline-block;padding:10px 0}
+/* ===== native-feel ===== */
+:root{--eo:cubic-bezier(.23,1,.32,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+input,textarea,select{font-size:16px}
+button,a,[role=button],label,.seg button{touch-action:manipulation}
+button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s var(--eo),background-color .16s,opacity .16s}
+button:active:not(:disabled),[role=button]:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}button:active:not(:disabled),[role=button]:active{transform:none}}
 </style>
 </head>
 <body>
@@ -88,12 +143,12 @@ body{background:var(--bg);background-repeat:no-repeat;min-height:100vh}
   <div id="p_home">
     <div class="mute" id="hello"></div>
     <div class="cards">
+      <div class="sc hero"><small>مبيعات اليوم</small><b id="s2">0</b></div>
       <div class="sc"><small>طلبات اليوم</small><b id="s1">0</b></div>
-      <div class="sc"><small>مبيعات اليوم</small><b id="s2">0</b></div>
-      <div class="sc"><small>جديد بانتظار التسليم</small><b id="s3">0</b></div>
+      <div class="sc"><small>بانتظار التسليم</small><b id="s3">0</b></div>
     </div>
-    <div class="grid" id="tiles"></div>
     <div id="alerts"></div>
+    <div class="grid" id="tiles"></div>
   </div>
   <div class="tabs" id="tabs" hidden>
     <button class="btn" data-t="orders"></button><button class="btn" data-t="reps"></button><button class="btn" data-t="shops"></button><button class="btn" data-t="sales"></button><button class="btn" data-t="fin"></button><button class="btn" data-t="stock"></button>
@@ -226,18 +281,17 @@ function drawOrders(){
   $('olist').innerHTML=list.length?list.map(o=>{
     const d=new Date(o.created_at), dt=d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
     return `<div class="oc ${o.status}">
-      <div class="r1"><b>#${o.id} ${esc(o.shop_name)}</b><span class="tag">${LBL[o.status]}</span></div>
-      <div><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
-      <div>${esc(o.address)}</div>
-      <div>${o.lona_qty?'لونا '+o.lona_qty+' · ':''}فايف ${o.fayf_qty}${itxt(o)} — <b>${fmt(o.total)}</b> د.ع</div>
-      <div class="mute">المندوب: ${esc(o.rep_name)||'—'} · ${dt}${o.note?' · '+esc(o.note):''}</div>
+      <div class="r1"><div><b class="nm">${esc(o.shop_name)}</b><span class="mute">#${o.id} · ${dt}</span></div><span class="tag s-${o.status}">${LBL[o.status]}</span></div>
+      <div class="ln"><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><span>${esc(o.address)}</span></div>
+      <div class="r1 amt"><span>${o.lona_qty?'لونا '+o.lona_qty+' · ':''}فايف ${o.fayf_qty}${itxt(o)}</span><b>${fmt(o.total)} <small>د.ع</small></b></div>
+      <div class="mute">المندوب: ${esc(o.rep_name)||'—'}${o.note?' · '+esc(o.note):''}</div>
       <div class="acts">
+        ${o.status==='new'?`<button class="btn pri" data-id="${o.id}" data-s="delivered">تم التسليم</button>`:''}
         <button class="btn" data-print="${o.id}">طباعة</button>
-        ${o.status!=='delivered'?`<button class="btn" data-id="${o.id}" data-s="delivered">تم التسليم</button>`:''}
-        ${o.status!=='canceled'?`<button class="btn" data-id="${o.id}" data-s="canceled">إلغاء</button>`:''}
-        ${o.status!=='new'?`<button class="btn" data-id="${o.id}" data-s="new">رجوع لجديد</button>`:''}
-        <button class="btn" data-del="${o.id}" style="color:var(--red)">حذف</button>
-      </div></div>`;}).join(''):'<div class="empty">ما كو طلبات هنا</div>';
+        ${o.status==='canceled'||o.status==='delivered'?`<button class="btn" data-id="${o.id}" data-s="new">رجوع لجديد</button>`:''}
+        ${o.status==='new'?`<button class="btn" data-id="${o.id}" data-s="canceled">إلغاء</button>`:''}
+        <button class="btn del" data-del="${o.id}">حذف</button>
+      </div></div></div>`;}).join(''):'<div class="empty">ما كو طلبات هنا</div>';
 }
 const tg=n=>{const r=D.reps.find(x=>x.name===n); return r?r.target:0;};
 const vToday=n=>{ const r=D.reps.find(x=>x.name===n); return r?D.visits.filter(v=>v.rep_id===r.id&&isToday(v.created_at)).length:0; };
@@ -427,10 +481,11 @@ function drawHome(){
     +(debts?`<button class="al" data-go="fin"><span>ديون على المحلات</span><b>${fmt(debts)}</b></button>`:'')
     +(stale?`<button class="al" data-go="shops"><span>محلات راكدة (ما طلبت من 14 يوم)</span><b>${stale}</b></button>`:'');
 }
+[...$('tabs').children].forEach(b=>{ b.textContent=TITLES[b.dataset.t]; b.dataset.go=b.dataset.t; });
 function switchTab(t){ tab=t;
   [...$('tabs').children].forEach(x=>x.classList.toggle('on',x.dataset.t===t));
   ['orders','reps','shops','sales','fin','stock'].forEach(k=>$('p_'+k).hidden=t!==k);
-  $('p_home').hidden=t!=='home'; $('back').hidden=t==='home'; $('ttl').textContent=TITLES[t]; window.scrollTo(0,0); draw(); }
+  $('p_home').hidden=t!=='home'; $('tabs').hidden=t==='home'; const on=$('tabs').querySelector('.on'); if(on) on.scrollIntoView({block:'nearest',inline:'center'}); $('back').hidden=t==='home'; $('ttl').textContent=TITLES[t]; window.scrollTo(0,0); draw(); }
 $('back').onclick=()=>switchTab('home');
 document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g) switchTab(g.dataset.go); });
 $('chips').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; filt=b.dataset.f; drawOrders(); };
@@ -456,23 +511,7 @@ function printSheet(){
   if(!L.length){ alert('ما كو طلبات جديدة'); return; }
   const HL=L.some(o=>o.lona_qty), lo=L.reduce((a,o)=>a+o.lona_qty,0), fa=L.reduce((a,o)=>a+o.fayf_qty,0), tot=L.reduce((a,o)=>a+o.total,0);
   const rows=L.map((o,i)=>`<tr><td>${i+1}</td><td>#${o.id}</td><td style="text-align:start">${esc(o.shop_name)}<br>${esc(o.phone)}</td><td style="text-align:start">${esc(o.address)}</td>${HL?'<td>'+o.lona_qty+'</td>':''}<td>${o.fayf_qty}</td><td>${fmt(o.total)}</td><td>☐</td></tr>`).join('');
-  printHTML(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قائمة التوصيل</title><style>@page{size:A4;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#000;font-size:13px}h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #000;padding:5px;text-align:center}.t{font-weight:700;font-size:15px}/* ===== audit-fixes ===== */
-:focus-visible{outline:2px solid #4f8cff;outline-offset:2px}
-input:focus-visible,textarea:focus-visible{outline:0}
-
-.btn{font-family:inherit}.btn.pri{font-size:16px}
-.btn,button.tile{min-height:44px}
-.links a{display:inline-block;padding:12px 6px}
-a[href^="tel:"]{display:inline-block;padding:10px 0}
-/* ===== native-feel ===== */
-:root{--eo:cubic-bezier(.23,1,.32,1)}
-html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
-input,textarea,select{font-size:16px}
-button,a,[role=button],label,.seg button{touch-action:manipulation}
-button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s var(--eo),background-color .16s,opacity .16s}
-button:active:not(:disabled),[role=button]:active{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}button:active:not(:disabled),[role=button]:active{transform:none}}
-</style></head><body>
+  printHTML(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قائمة التوصيل</title><style>@page{size:A4;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#000;font-size:13px}h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #000;padding:5px;text-align:center}.t{font-weight:700;font-size:15px}</style></head><body>
 <h1>كيبلر للتجارة العامة: قائمة التوصيل</h1><div>${new Date().toLocaleDateString('en-GB')} · ${L.length} طلب</div>
 <table><tr><th>#</th><th>الطلب</th><th>المحل</th><th>العنوان</th>${HL?'<th>لونا</th>':''}<th>فايف</th><th>المبلغ</th><th>تم</th></tr>${rows}</table>
 <div class="t">للتحميل بالسيارة: ${lo?'لونا '+lo+' حزمة · ':''}فايف ${fa} كيس · المبالغ المطلوب تحصيلها ${fmt(tot)} د.ع</div></body></html>`);

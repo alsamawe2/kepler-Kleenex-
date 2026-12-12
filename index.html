@@ -139,6 +139,37 @@ section{animation:stin .2s var(--eo)}
 .rvd{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;line-height:1.8}.rvd b{color:var(--ink);font-weight:500}
 .back{min-height:48px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:#0e1522;color:var(--ink);font:500 15px inherit;cursor:pointer}
 .sum .err{display:block;margin:0;min-height:0;font-size:13px;text-align:start}
+/* ===== تصميم جديد ===== */
+.trk{position:sticky;top:0;z-index:6;display:flex;margin:10px -16px 0;padding:12px 16px 10px;background:rgba(10,14,22,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.trk button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--mute);font:500 13px inherit;cursor:pointer;min-height:44px}
+.trk button+button::before{content:"";position:absolute;top:15px;inset-inline-start:calc(-50% + 20px);inset-inline-end:calc(50% + 20px);height:2px;background:var(--line);transition:background-color .25s}
+.trk button.ok+button::before{background:var(--fayf)}
+.trk i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 15px inherit;font-style:normal;background:#0e1522;border:2px solid var(--line);color:var(--mute);transition:background-color .25s,border-color .25s,color .25s}
+.trk .on{color:var(--ink)}.trk .on i{background:var(--lona);border-color:var(--lona);color:#06101c}
+.trk .ok{color:var(--fayf)}.trk .ok i{background:var(--fayf);border-color:var(--fayf);color:transparent;position:relative}
+.trk .ok i::after{content:"";width:6px;height:11px;border:solid #04101c;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.prod{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 14px;align-items:start;padding:14px;margin-bottom:12px}
+.prod .pic,.prod.b .pic,.prod.p .pic,.prod.s .pic{grid-row:1/3;width:104px;height:104px;aspect-ratio:1;margin:0;object-fit:cover;border-radius:14px}
+.prod .top{grid-column:2;flex-direction:column;gap:6px}
+.prod .top h3{font-size:18px;line-height:1.3}.prod .spec{font-size:13px}
+.prod .price{text-align:start}.prod .price b{font-size:20px}.prod .price b::after{content:" د.ع";font-size:12px;font-weight:500;color:var(--mute)}
+.prod .tv{grid-column:2;margin:0}.prod .tv img{width:36px;height:36px}
+.prod>.row,.prod>.vr{grid-column:1/-1}
+.prod>.row:not(.vr){padding-top:10px;border-top:1px solid var(--line)}
+.prod .stack{display:none}
+.sum span{font-size:12px;margin-inline-start:8px;color:var(--lona)}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.cd>h3{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--mute);font-weight:500;margin-bottom:6px}
+.it{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.it:first-of-type{border-top:0}
+.it img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#fff;flex:none}
+.it div{flex:1;min-width:0;font-size:15px}.it small{display:block;color:var(--mute);font-size:13px}
+.it b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+.tt{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;margin-top:4px;border-top:1px solid var(--line)}.tt b{font-size:24px;color:var(--fayf)}
+.who b{display:block;font-size:16px}.who span{display:block;color:var(--mute);font-size:14px;line-height:1.7}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.tags span{padding:8px 12px;border-radius:99px;background:#0e1522;border:1px solid var(--line);font-size:13px;color:var(--mute)}
+.done{padding:26px 20px}.done .ck{width:56px;height:56px;border-radius:50%;background:var(--fayf);margin:0 auto 14px;display:grid;place-items:center}
+.done .ck::after{content:"";width:12px;height:22px;border:solid #04101c;border-width:0 4px 4px 0;transform:rotate(45deg) translate(-2px,-2px)}
+#doneTxt{font-size:17px;margin:6px 0 10px}
 /* ===== audit-fixes ===== */
 :focus-visible{outline:2px solid #4f8cff;outline-offset:2px}
 input:focus-visible,textarea:focus-visible{outline:0}
@@ -171,7 +202,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.97)}
 </div></header>
 
 <main class="wrap">
-<div class="done" id="done"><h2>وصل طلبك</h2><p id="doneTxt"></p><p class="spec">راح نتصل بيك لتأكيد الطلب. الدفع عند الاستلام.</p></div>
+<div class="done" id="done"><div class="ck"></div><h2>وصل طلبك</h2><p id="doneTxt"></p><p class="spec">راح نتصل بيك لتأكيد الطلب. الدفع عند الاستلام.</p><button class="send" id="again" type="button" style="width:100%;margin-top:14px">طلب جديد</button></div>
 
 <div class="repbar" id="repbar" hidden>
   <div style="display:flex;justify-content:space-between;align-items:center"><b id="rbn"></b><button class="x" id="rbx" type="button">خروج</button></div>
@@ -180,7 +211,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.97)}
   <div class="rl" id="rl"></div>
   <div class="picked" id="picked" hidden><span></span><button class="x" id="unpick" type="button">تغيير</button></div>
 </div>
-<nav class="steps" id="steps" aria-label="خطوات الطلب"><button type="button" data-s="1" class="on">١ المنتجات</button><button type="button" data-s="2">٢ البيانات</button><button type="button" data-s="3">٣ الإرسال</button></nav>
+<nav class="trk" id="steps" aria-label="خطوات الطلب"><button type="button" data-s="1" class="on"><i>1</i><span>المنتجات</span></button><button type="button" data-s="2"><i>2</i><span>البيانات</span></button><button type="button" data-s="3"><i>3</i><span>الإرسال</span></button></nav>
 <section id="st1"><h2>اختار الكمية</h2>
 <div id="list"></div></section>
 
@@ -199,7 +230,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.97)}
 </div>
 <label for="note">ملاحظات</label><input id="note">
 </div></section>
-<section id="st3" hidden><h2>راجع طلبك</h2><div class="rv" id="rv"></div></section>
+<section id="st3" hidden><h2>راجع طلبك</h2><div id="rv"></div></section>
 <input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:fixed;top:-200px;right:0;width:1px;height:1px;opacity:0;pointer-events:none">
 <div class="toast" id="toast" role="alert"></div>
 <div class="sheet" id="asheet" hidden><div>
@@ -222,7 +253,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.97)}
 </main>
 
 <div class="bar"><div class="wrap">
-<div class="sum">المجموع<b id="total">0 د.ع</b><small class="err" id="bh"></small></div>
+<div class="sum">المجموع<span id="bc"></span><b id="total">0 د.ع</b><small class="err" id="bh"></small></div>
 <button class="back" id="back" type="button" hidden>رجوع</button>
 <button class="send" id="send" type="button">التالي</button>
 </div></div>
@@ -241,7 +272,7 @@ const PRODUCTS = [
   {id:'bag', cls:'b', name:'كيس جينيفر', unit:'رزمة', price:5000, box:50, spec:'كيس بلاستيك بيد · 50 قطعة بالرزمة', note:1},
   {id:'pharm', cls:'p', name:'علاگة صيدلية', unit:'ألف', price:99000, box:1000, spec:'علاگة صيدلية · 1000 قطعة', note:1, imgs:['ph1','ph2']},
   {id:'sponge', cls:'s', name:'إسفنج', unit:'بالة', price:6000, box:10, spec:'بالة إسفنج · 10 قطع', note:1},
-  {id:'big', cls:'k', name:'علاگة كبير', unit:'كيس', price:55000, box:20, pu:'كيلو', spec:'علاگة كبير · 20 كيلو بالكيس', note:1},
+  {id:'big', cls:'k', name:'علاگة كبير', unit:'كيس', price:55000, box:20, pu:'كيلو', spec:'20 كيلو بالكيس', note:1},
   {id:'ts1000', g:'ts', name:'علاگة صيدلية تيشيرت — 1000 قطعة', o:'1000 قطعة', unit:'ربطة', price:16500, box:1000, note:1},
   {id:'ts2000', g:'ts', name:'علاگة صيدلية تيشيرت — 2000 قطعة', o:'2000 قطعة', unit:'ربطة', price:32000, box:2000, note:1},
   {id:'tote0', cls:'t', name:'توت باگ — بنفسجي', unit:'قطعة', price:1000, box:1, spec:'شنطة قماش مطبوعة · بنفسجي / وردي', v:'بنفسجي'},
@@ -408,6 +439,7 @@ function update(){
     if($('s_'+p.id)) $('s_'+p.id).innerHTML='<i></i>'.repeat(shown)+(n>14?`<em>+${n-14}</em>`:'');
   });
   animateTotal(total);
+  const kinds=PRODUCTS.filter(p=>qty[p.id]).length; $('bc').textContent=kinds?'· '+kinds+' '+(kinds>2&&kinds<11?'أصناف':'صنف'):'';
   return total;
 }
 $('list').addEventListener('click',e=>{const t=e.target.closest('[data-t]'); if(t){ const c=t.closest('.prod'); c.querySelector('.pic').src=t.src; c.querySelectorAll('.tv img').forEach(x=>x.classList.toggle('sel',x===t)); return; } const i=e.target.closest('.pic'); if(!i) return;
@@ -511,12 +543,18 @@ function syncSaved(){
   $('savedBox').hidden=!c; $('idf').hidden=c;
   if(c){ $('sbn').textContent=v.shop; $('sbd').textContent=[v.phone,v.area,v.addr].filter(Boolean).join(' · '); }
 }
+function thumb(p){ return IMGS[p.v?p.id:p.g==='ts'?'tsA':p.imgs?p.imgs[0]:p.id]; }
 function renderReview(){
-  const v=vals(), rep=$('rep').value.trim(), note=$('note').value.trim();
-  $('rv').innerHTML=PRODUCTS.filter(p=>qty[p.id]).map(p=>`<div class="rvl"><span>${esc(p.name)}<small>${qty[p.id]} ${esc(p.unit)} × ${fmt(p.price)}</small></span><b>${fmt(qty[p.id]*p.price)}</b></div>`).join('')
-   +`<div class="rvl"><span>المجموع</span><b>${fmt(PRODUCTS.reduce((a,p)=>a+qty[p.id]*p.price,0))} د.ع</b></div>`
-   +`<div class="rvd"><b>${esc(v.shop)}</b><br>${esc(v.phone)}<br>${esc([v.area,v.addr].filter(Boolean).join(' · '))}${rep?'<br>المندوب: '+esc(rep):''}${note?'<br>ملاحظات: '+esc(note):''}<br>الدفع عند الاستلام</div>`;
+  const v=vals(), rep=$('rep').value.trim(), note=$('note').value.trim(), L=PRODUCTS.filter(p=>qty[p.id]);
+  const tot=L.reduce((a,p)=>a+qty[p.id]*p.price,0);
+  $('rv').innerHTML=`<div class="cd"><h3>المنتجات<button class="x" type="button" data-go="1">تعديل</button></h3>`
+   +L.map(p=>`<div class="it"><img src="${thumb(p)}" alt=""><div>${esc(p.name)}<small>${qty[p.id]} ${esc(p.unit)} × ${fmt(p.price)}</small></div><b>${fmt(qty[p.id]*p.price)}</b></div>`).join('')
+   +`<div class="tt"><span>المجموع</span><b>${fmt(tot)} د.ع</b></div></div>`
+   +`<div class="cd who"><h3>التوصيل<button class="x" type="button" data-go="2">تعديل</button></h3><b>${esc(v.shop)}</b><span>${esc(v.phone)}</span><span>${esc([v.area,v.addr].filter(Boolean).join(' · '))}</span>${rep?'<span>المندوب: '+esc(rep)+'</span>':''}${note?'<span>ملاحظات: '+esc(note)+'</span>':''}</div>`
+   +`<div class="tags"><span>الدفع عند الاستلام</span><span>نتصل لتأكيد الطلب</span></div>`;
 }
+$('rv').onclick=e=>{ const b=e.target.closest('[data-go]'); if(b) setStep(+b.dataset.go); };
+$('again').onclick=()=>{ $('done').style.display='none'; scrollTo({top:0,behavior:'smooth'}); };
 function setStep(n,keep){
   STEP=n; document.body.dataset.step=n; $('bh').textContent='';
   [1,2,3].forEach(i=>$('st'+i).hidden=i!==n);

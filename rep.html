@@ -201,6 +201,7 @@ async function api(path,opt){
   if(!r.ok) throw new Error(await r.text());
   const t=await r.text(); return t?JSON.parse(t):null;
 }
+const isTote=i=>!i.product_id||i.product_id==='tote';
 const rpc=(fn,a)=>api('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(a)});
 function logout(){ S=null; me=null; localStorage.removeItem('kk_rep_sess'); $('app').hidden=true; $('nav').hidden=true; $('pend').hidden=true; $('login').hidden=false; setMode('log'); }
 function toast(t,bad){ const x=$('toast'); x.textContent=t; x.className='toast'+(bad?' bad':''); x.hidden=false; setTimeout(()=>x.hidden=true,2600); }
@@ -257,7 +258,7 @@ function draw(){
 function drawToday(){
   const to=orders.filter(o=>isToday(o.created_at)&&o.status!=='canceled');
   const units=to.reduce((a,o)=>a+o.lona_qty+o.fayf_qty,0);
-  const tp=to.reduce((a,o)=>a+items.filter(i=>i.order_id===o.id).reduce((s,i)=>s+i.qty,0),0);
+  const tp=to.reduce((a,o)=>a+items.filter(i=>i.order_id===o.id&&isTote(i)).reduce((s,i)=>s+i.qty,0),0);
   const dow=new Date().getDay(), nw=new Date(), tg=me.target||1000;
   const mu=orders.filter(o=>{const x=new Date(o.created_at); return o.status!=='canceled'&&x.getFullYear()===nw.getFullYear()&&x.getMonth()===nw.getMonth();}).reduce((a,o)=>a+o.lona_qty+o.fayf_qty,0);
   const route=shops.filter(s=>s.route_day===dow);
@@ -291,14 +292,14 @@ function drawOrders(){
   const list=orders.filter(o=>inRange(o.created_at));
   const ok=list.filter(o=>o.status!=='canceled'), dl=list.filter(o=>o.status==='delivered');
   const du=dl.reduce((a,o)=>a+o.lona_qty+o.fayf_qty,0);
-  const dtp=dl.reduce((a,o)=>a+items.filter(i=>i.order_id===o.id).reduce((s,i)=>s+i.qty,0),0);
+  const dtp=dl.reduce((a,o)=>a+items.filter(i=>i.order_id===o.id&&isTote(i)).reduce((s,i)=>s+i.qty,0),0);
   $('osum').innerHTML=`<div class="cards"><div class="sc hero"><small>المبيعات</small><b class="cur">${fmt(ok.reduce((a,o)=>a+o.total,0))}</b></div>
     <div class="sc"><small>الطلبات</small><b>${ok.length}</b></div>
     <div class="sc"><small>عمولة مسلّمة</small><b>${fmt(du*me.commission+dtp*TOTE_RATE)}</b></div></div>`;
   $('olist').innerHTML=list.length?list.map(o=>{
     const d=new Date(o.created_at), dt=d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
     return `<div class="oc ${o.status}"><div class="r1"><div><b class="nm">${esc(o.shop_name)}</b><span class="mute">#${o.id} · ${dt}</span></div><span class="tag s-${o.status}">${LBL[o.status]}</span></div>
-      <div class="r1 amt"><span>${o.lona_qty?'لونا '+o.lona_qty+' · ':''}فايف ${o.fayf_qty}${items.filter(i=>i.order_id===o.id).map(i=>' · توت '+esc(i.variant)+' '+i.qty).join('')}</span><b>${fmt(o.total)} <small>د.ع</small></b></div>
+      <div class="r1 amt"><span>${o.lona_qty?'لونا '+o.lona_qty+' · ':''}فايف ${o.fayf_qty}${items.filter(i=>i.order_id===o.id).map(i=>' · '+(isTote(i)?'توت ':'')+esc(i.variant)+' '+i.qty).join('')}</span><b>${fmt(o.total)} <small>د.ع</small></b></div>
       ${o.status!=='canceled'?`<div class="acts"><button class="btn" data-share="${o.id}">مشاركة الوصل</button>${o.status==='new'?`<button class="btn del" data-cancel="${o.id}">إلغاء الطلب</button>`:''}</div>`:''}</div>`;}).join(''):'<div class="empty">ما كو طلبات</div>';
 }
 
@@ -320,7 +321,7 @@ $('oprods').addEventListener('input',e=>{ if(e.target.tagName!=='INPUT') return;
   qty[id]=Math.max(0,Math.min(999,parseInt(e.target.value.replace(/\D/g,''))||0)); calc(); });
 $('osend').onclick=async()=>{
   if(!prods.reduce((a,p)=>a+(qty[p.id]||0),0)){ $('oerr').textContent='اختار كمية'; return; }
-  const job={key:newKey(),customer:cur.id,lona:0,fayf:qty.fayf,note:$('onote').value.trim(),shop:cur.shop_name,items:prods.filter(p=>p.v&&qty[p.id]).map(p=>({p:'tote',v:p.v,q:qty[p.id]}))};
+  const job={key:newKey(),customer:cur.id,lona:0,fayf:qty.fayf,note:$('onote').value.trim(),shop:cur.shop_name,items:prods.filter(p=>p.v&&qty[p.id]).map(p=>({p:'tote',v:p.v,q:qty[p.id]})),extra:prods.filter(p=>!p.v&&p.id!=='fayf'&&qty[p.id]).map(p=>({p:p.id,q:qty[p.id]}))};
   $('osend').disabled=true; $('oerr').textContent='';
   try{
     const r=await send(job);
@@ -331,7 +332,9 @@ $('osend').onclick=async()=>{
   }
   $('osend').disabled=false;
 };
-const send=j=>rpc('rep_place_order',{p_customer:j.customer,p_lona:j.lona,p_fayf:j.fayf,p_note:j.note,p_key:j.key,p_items:(j.items&&j.items.length)?j.items:null});
+const send=async j=>{ const a={p_customer:j.customer,p_lona:j.lona,p_fayf:j.fayf,p_note:j.note,p_key:j.key,p_items:(j.items&&j.items.length)?j.items:null};
+  if(j.extra&&j.extra.length){ try{ return await rpc('rep_place_order_v2',{a,p_extra:j.extra}); }catch(e){ if(e instanceof TypeError) throw e; } }
+  return rpc('rep_place_order',a); };
 let flushing=false;
 async function flush(){
   if(flushing||!Q.length||!S) return; flushing=true;

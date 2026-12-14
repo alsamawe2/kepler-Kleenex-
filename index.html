@@ -185,7 +185,7 @@ a[href^="tel:"]{display:inline-block;padding:10px 0}
 .acct{min-height:44px}
 /* ===== native-feel ===== */
 :root{--eo:cubic-bezier(.23,1,.32,1)}
-html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 input,textarea,select{font-size:16px}
 button,a,[role=button],label,.seg button{touch-action:manipulation}
 button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s var(--eo),background-color .16s,opacity .16s}
@@ -320,7 +320,7 @@ async function enterRep(){
   if(!ME.active) throw new Error('طلبك بانتظار موافقة الإدارة.');
   SHOPS=await rapi('/rest/v1/customers?select=id,shop_name,phone,address,area&active=eq.true&order=shop_name&limit=1000')||[];
   $('a_out').hidden=true; $('a_in').hidden=false; $('a_who').textContent='مندوب: '+ME.name; $('rbn').textContent='أهلاً '+ME.name;
-  $('repbar').hidden=false; $('acct').textContent=ME.name; $('rep').value=ME.name; $('rep').readOnly=true; $('asheet').hidden=true; fillRL();
+  $('repbar').hidden=false; $('acct').textContent=ME.name; $('rep').value=ME.name; $('rep').readOnly=true; closeSheet(); fillRL();
 }
 function fillRL(){
   const q=nz($('rs').value.trim());
@@ -335,10 +335,13 @@ function pickShop(id){
 }
 function unpick(){ PICK=null; ['shop','phone','addr','area'].forEach(k=>{ const e=$(k); e.readOnly=false; if(ME) e.value=''; }); $('picked').hidden=true; if(ME) fillRL(); }
 $('seg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; ROLE=ROLE===b.dataset.role?'auto':b.dataset.role; document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.role===ROLE)); };
-$('acct').onclick=()=>{ $('a_err').textContent=''; $('asheet').hidden=false; };
-if(location.hash==='#login') $('asheet').hidden=false;
-$('aclose').onclick=()=>{ $('asheet').hidden=true; };
-$('asheet').addEventListener('click',e=>{ if(e.target===$('asheet')) $('asheet').hidden=true; });
+let shBack=null;
+function openSheet(){ $('a_err').textContent=''; $('asheet').hidden=false; shBack=Back.open(()=>{ shBack=null; $('asheet').hidden=true; }); }
+function closeSheet(){ $('asheet').hidden=true; if(shBack){ Back.close(shBack); shBack=null; } }
+$('acct').onclick=openSheet;
+if(location.hash==='#login') openSheet();
+$('aclose').onclick=closeSheet;
+$('asheet').addEventListener('click',e=>{ if(e.target===$('asheet')) closeSheet(); });
 let shopsAt=0;
 async function refreshShops(force){ if(!RS||Date.now()-shopsAt<(force?4000:20000)) return; shopsAt=Date.now();
   try{ SHOPS=await rapi('/rest/v1/customers?select=id,shop_name,phone,address,area&active=eq.true&order=shop_name&limit=1000')||SHOPS; fillRL(); fillSL(); }catch(e){} }
@@ -443,9 +446,10 @@ function update(){
   return total;
 }
 $('list').addEventListener('click',e=>{const t=e.target.closest('[data-t]'); if(t){ const c=t.closest('.prod'); c.querySelector('.pic').src=t.src; c.querySelectorAll('.tv img').forEach(x=>x.classList.toggle('sel',x===t)); return; } const i=e.target.closest('.pic'); if(!i) return;
-  $('lb').querySelector('img').src=i.src; $('lb').classList.add('on');});
-$('lb').addEventListener('click',e=>{ if(e.target.tagName!=='IMG') $('lb').classList.remove('on'); });
-addEventListener('keydown',e=>{ if(e.key==='Escape') $('lb').classList.remove('on'); });
+  $('lb').querySelector('img').src=i.src; $('lb').classList.add('on'); lbBack=Back.open(()=>{ lbBack=null; $('lb').classList.remove('on'); });});
+let lbBack=null; const closeLb=()=>{ $('lb').classList.remove('on'); if(lbBack){ Back.close(lbBack); lbBack=null; } };
+$('lb').addEventListener('click',e=>{ if(e.target.tagName!=='IMG') closeLb(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape') closeLb(); });
 $('list').addEventListener('pointermove',spot); $('list').addEventListener('pointerdown',spot);
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
@@ -555,7 +559,11 @@ function renderReview(){
 }
 $('rv').onclick=e=>{ const b=e.target.closest('[data-go]'); if(b) setStep(+b.dataset.go); };
 $('again').onclick=()=>{ $('done').style.display='none'; scrollTo({top:0,behavior:'smooth'}); };
-function setStep(n,keep){
+const SH=[]; // خطوات الرجوع: SH[i] يرجّع للخطوة i+1
+function setStep(n,keep,pop){
+  const prev=STEP||1;
+  if(!pop){ if(n>prev){ for(let i=prev;i<n;i++){ const to=i; SH.push(Back.open(()=>{ SH.length=to-1; setStep(to,false,true); })); } }
+    else if(n<prev&&SH[n-1]){ Back.close(SH[n-1]); SH.length=n-1; } }
   STEP=n; document.body.dataset.step=n; $('bh').textContent='';
   [1,2,3].forEach(i=>$('st'+i).hidden=i!==n);
   document.querySelectorAll('#steps button').forEach(b=>{ const s=+b.dataset.s; b.classList.toggle('on',s===n); b.classList.toggle('ok',s<n); });
@@ -569,7 +577,7 @@ function goto(n){
   setStep(n);
 }
 $('send').addEventListener('click',()=>{ if(STEP<3) goto(STEP+1); else doSend(); });
-$('back').onclick=()=>setStep(STEP-1);
+$('back').onclick=()=>history.back();
 $('steps').onclick=e=>{ const b=e.target.closest('button'); if(b) goto(+b.dataset.s); };
 setStep(1,true);
 $('sbe').onclick=()=>{ editing=true; syncSaved(); $('shop').focus(); };

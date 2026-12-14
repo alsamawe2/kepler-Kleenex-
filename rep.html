@@ -103,7 +103,7 @@ input:focus-visible,textarea:focus-visible{outline:0}
 a[href^="tel:"]{display:inline-block;padding:10px 0}
 /* ===== native-feel ===== */
 :root{--eo:cubic-bezier(.23,1,.32,1)}
-html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 input,textarea,select{font-size:16px}
 button,a,[role=button],label,.seg button{touch-action:manipulation}
 button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s var(--eo),background-color .16s,opacity .16s}
@@ -308,7 +308,7 @@ function openOrder(id){
   Object.keys(qty).forEach(k=>qty[k]=0); $('onote').value=''; $('oerr').textContent=''; $('osname').textContent=cur.shop_name;
   $('oprods').innerHTML=prods.map(p=>`<div class="pr"><div><b>${esc(p.name)}</b><div class="mute">${fmt(p.price)} ${p.unit?'للقطعة':'للحزمة'}</div></div>
     <div class="step"><button data-d="-1" data-p="${p.id}">−</button><input id="q_${p.id}" value="0" inputmode="numeric"><button data-d="1" data-p="${p.id}">+</button></div></div>`).join('');
-  calc(); $('osheet').hidden=false;
+  calc(); showSheet('osheet');
 }
 function calc(){
   let t=0; prods.forEach(p=>{ t+=(qty[p.id]||0)*p.price; const i=$('q_'+p.id); if(i) i.value=qty[p.id]||0; });
@@ -324,9 +324,9 @@ $('osend').onclick=async()=>{
   $('osend').disabled=true; $('oerr').textContent='';
   try{
     const r=await send(job);
-    toast('وصل الطلب #'+r.id+' · '+fmt(r.total)+' د.ع'); $('osheet').hidden=true; await load();
+    toast('وصل الطلب #'+r.id+' · '+fmt(r.total)+' د.ع'); hideSheet('osheet'); await load();
   }catch(e){
-    if(e instanceof TypeError){ Q.push(job); localStorage.setItem('kk_q',JSON.stringify(Q)); toast('ما كو نت: انحفظ الطلب وينرسل تلقائياً'); $('osheet').hidden=true; draw(); }
+    if(e instanceof TypeError){ Q.push(job); localStorage.setItem('kk_q',JSON.stringify(Q)); toast('ما كو نت: انحفظ الطلب وينرسل تلقائياً'); hideSheet('osheet'); draw(); }
     else $('oerr').textContent='ما انقبل الطلب. تأكد من المحل والكمية.';
   }
   $('osend').disabled=false;
@@ -357,14 +357,14 @@ $('n_loc').onclick=()=>{
   navigator.geolocation.getCurrentPosition(p=>{ loc={lat:p.coords.latitude,lng:p.coords.longitude}; $('n_locs').textContent='انحفظ الموقع'; },
     ()=>{ $('n_locs').textContent='ما كدرت أحدد الموقع'; },{enableHighAccuracy:true,timeout:10000});
 };
-$('addshop').onclick=()=>{ fillAreas(); loc=null; ['n_name','n_phone','n_addr','n_area'].forEach(k=>$(k).value=''); $('n_day').value=''; $('n_locs').textContent=''; $('n_err').textContent=''; $('ssheet').hidden=false; };
+$('addshop').onclick=()=>{ fillAreas(); loc=null; ['n_name','n_phone','n_addr','n_area'].forEach(k=>$(k).value=''); $('n_day').value=''; $('n_locs').textContent=''; $('n_err').textContent=''; showSheet('ssheet'); };
 $('n_save').onclick=async()=>{
   const name=$('n_name').value.trim(), phone=$('n_phone').value.replace(/\s/g,''), addr=$('n_addr').value.trim();
   if(!name||!/^07\d{9}$/.test(phone)||!addr){ $('n_err').textContent='اكتب الاسم ورقم من 11 خانة يبدأ بـ07 والعنوان'; return; }
   const body={shop_name:name,phone,address:addr,area:$('n_area').value.trim()||null,rep_id:me.id,
     route_day:$('n_day').value===''?null:Number($('n_day').value),lat:loc?loc.lat:null,lng:loc?loc.lng:null};
   try{ await api('/rest/v1/customers',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)});
-    $('ssheet').hidden=true; toast('انضاف المحل'); await load();
+    hideSheet('ssheet'); toast('انضاف المحل'); await load();
   }catch(e){ $('n_err').textContent=/23505|duplicate/i.test(e.message)?'الرقم مسجل مسبقاً (عند مندوب ثاني أو الإدارة)':'ما انحفظ المحل، جرب مرة ثانية'; }
 };
 
@@ -374,16 +374,23 @@ document.addEventListener('click',async e=>{
   if(sh){ const o=orders.find(x=>String(x.id)===sh.dataset.share); if(!o) return;
     const t='وصل طلب #'+o.id+' - كيبلر للتجارة العامة\nالمحل: '+o.shop_name+''+(o.lona_qty?'\nلونا: '+o.lona_qty+' × '+fmt(o.lona_price):'')+'\nفايف ستار: '+o.fayf_qty+' × '+fmt(o.fayf_price)+'\nالمجموع: '+fmt(o.total)+' د.ع\nالدفع عند الاستلام';
     if(navigator.share) navigator.share({text:t}).catch(()=>{}); else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); return; }
-  const c=e.target.closest('[data-close]'); if(c){ $(c.dataset.close).hidden=true; return; }
+  const c=e.target.closest('[data-close]'); if(c){ hideSheet(c.dataset.close); return; }
   const a=e.target.closest('[data-a]'); if(a){ const id=Number(a.dataset.id);
     if(a.dataset.a==='order') openOrder(id); else visit(id,a.dataset.a); return; }
   const r=e.target.closest('[data-r]'); if(r){ rng=r.dataset.r; drawOrders(); return; }
   const x=e.target.closest('[data-cancel]'); if(x){ if(!confirm('إلغاء الطلب؟')) return;
     try{ await rpc('rep_cancel_order',{p_id:Number(x.dataset.cancel)}); await load(); }catch(err){ toast('ما انلغى الطلب',true); } }
 });
-$('nav').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; tab=b.dataset.t;
-  [...$('nav').children].forEach(x=>x.classList.toggle('on',x===b));
-  $('v_today').hidden=tab!=='today'; $('v_shops').hidden=tab!=='shops'; $('v_orders').hidden=tab!=='orders'; draw(); };
+const SB={}; let tabBack=null;
+function showSheet(id){ $(id).hidden=false; if(!SB[id]) SB[id]=Back.open(()=>{ SB[id]=null; $(id).hidden=true; }); }
+function hideSheet(id){ $(id).hidden=true; if(SB[id]){ Back.close(SB[id]); SB[id]=null; } }
+function setTab(t,pop){
+  if(!pop){ if(t!=='today'&&!tabBack) tabBack=Back.open(()=>{ tabBack=null; setTab('today',true); });
+    else if(t==='today'&&tabBack){ Back.close(tabBack); tabBack=null; } }
+  tab=t; [...$('nav').children].forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+  $('v_today').hidden=t!=='today'; $('v_shops').hidden=t!=='shops'; $('v_orders').hidden=t!=='orders'; scrollTo(0,0); draw(); }
+$('nav').onclick=e=>{ const b=e.target.closest('button'); if(b) setTab(b.dataset.t); };
+window.kkPull=load;
 $('sq').oninput=drawShops;
 let mode='log', recTok='', recErr='';
 const hp=new URLSearchParams(location.hash.replace(/^#/,''));

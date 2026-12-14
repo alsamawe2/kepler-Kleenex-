@@ -117,7 +117,7 @@ input:focus-visible,textarea:focus-visible{outline:0}
 a[href^="tel:"]{display:inline-block;padding:10px 0}
 /* ===== native-feel ===== */
 :root{--eo:cubic-bezier(.23,1,.32,1)}
-html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 input,textarea,select{font-size:16px}
 button,a,[role=button],label,.seg button{touch-action:manipulation}
 button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s var(--eo),background-color .16s,opacity .16s}
@@ -482,11 +482,16 @@ function drawHome(){
     +(stale?`<button class="al" data-go="shops"><span>محلات راكدة (ما طلبت من 14 يوم)</span><b>${stale}</b></button>`:'');
 }
 [...$('tabs').children].forEach(b=>{ b.textContent=TITLES[b.dataset.t]; b.dataset.go=b.dataset.t; });
-function switchTab(t){ tab=t;
+let tabBack=null;
+function switchTab(t,pop){
+  if(!pop){ if(t!=='home'&&!tabBack) tabBack=Back.open(()=>{ tabBack=null; switchTab('home',true); });
+    else if(t==='home'&&tabBack){ Back.close(tabBack); tabBack=null; } }
+  tab=t;
   [...$('tabs').children].forEach(x=>x.classList.toggle('on',x.dataset.t===t));
   ['orders','reps','shops','sales','fin','stock'].forEach(k=>$('p_'+k).hidden=t!==k);
   $('p_home').hidden=t!=='home'; $('tabs').hidden=t==='home'; const on=$('tabs').querySelector('.on'); if(on) on.scrollIntoView({block:'nearest',inline:'center'}); $('back').hidden=t==='home'; $('ttl').textContent=TITLES[t]; window.scrollTo(0,0); draw(); }
 $('back').onclick=()=>switchTab('home');
+window.kkPull=load;
 document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g) switchTab(g.dataset.go); });
 $('chips').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; filt=b.dataset.f; drawOrders(); };
 function printOrder(o){

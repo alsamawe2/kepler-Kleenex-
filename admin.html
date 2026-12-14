@@ -264,7 +264,9 @@ async function load(){
 const isToday = d => new Date(d).toDateString()===new Date().toDateString();
 const cost = id => (D.products.find(p=>p.id===id)||{}).cost||0;
 const TOTE_RATE = 50; // عمولة التوت باگ: 500 لكل 10 قطع = 50 للقطعة
-const totePcs = o => itx(o).reduce((a,i)=>a+i.qty,0);
+const isTote = i => !i.product_id||i.product_id==='tote';
+const iCost = i => cost(isTote(i)?'tote':i.product_id);
+const totePcs = o => itx(o).filter(isTote).reduce((a,i)=>a+i.qty,0);
 const commOf = n => { const r=D.reps.find(x=>x.name===n); return r?r.commission:DEFAULT_COMM; };
 
 function draw(){
@@ -305,7 +307,7 @@ function drawReps(){
   const names=[...new Set([...D.reps.map(r=>r.name),...inM.map(o=>o.rep_name).filter(Boolean)])];
   let gross=0, comms=0;
   inM.filter(o=>o.status==='delivered').forEach(o=>{
-    gross+=o.lona_qty*(o.lona_price-cost('lona'))+o.fayf_qty*(o.fayf_price-cost('fayf'))+itx(o).reduce((q,i)=>q+i.qty*(i.price-cost('tote')),0);
+    gross+=o.lona_qty*(o.lona_price-cost('lona'))+o.fayf_qty*(o.fayf_price-cost('fayf'))+itx(o).reduce((q,i)=>q+i.qty*(i.price-iCost(i)),0);
     if(o.rep_name) comms+=(o.lona_qty+o.fayf_qty)*commOf(o.rep_name)+totePcs(o)*TOTE_RATE;
   });
   const rows=names.map(n=>{
@@ -319,7 +321,7 @@ function drawReps(){
     <p class="mute" style="margin-top:10px">ربحك الصافي للمسلّم هذا الشهر (بعد العمولة، قبل كلفة التوصيل): <b style="color:var(--green)">${fmt(gross-comms)}</b> د.ع</p>`;
 }
 const itx=o=>D.items.filter(i=>i.order_id===o.id);
-const itxt=o=>itx(o).map(i=>' · توت '+esc(i.variant)+' '+i.qty).join('');
+const itxt=o=>itx(o).map(i=>' · '+(isTote(i)?'توت ':'')+esc(i.variant)+' '+i.qty).join('');
 const bal=id=>D.orders.filter(o=>o.customer_id===id&&o.status==='delivered').reduce((a,o)=>a+o.total,0)-D.payments.filter(x=>x.customer_id===id).reduce((a,x)=>a+x.amount,0);
 async function addPay(cid,amount,oid){
   try{ await api('/rest/v1/payments',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({customer_id:cid,order_id:oid,amount})}); await load(); }
@@ -372,7 +374,7 @@ function drawFin(){
   const m=$('fm').value, inM=x=>ymd(x).slice(0,7)===m;
   const dl=D.orders.filter(o=>o.status==='delivered'&&inM(o.delivered_at||o.created_at));
   const sales=dl.reduce((a,o)=>a+o.total,0);
-  const cogs=dl.reduce((a,o)=>a+o.lona_qty*cost('lona')+o.fayf_qty*cost('fayf')+itx(o).reduce((q,i)=>q+i.qty*cost('tote'),0),0);
+  const cogs=dl.reduce((a,o)=>a+o.lona_qty*cost('lona')+o.fayf_qty*cost('fayf')+itx(o).reduce((q,i)=>q+i.qty*iCost(i),0),0);
   const comm=dl.reduce((a,o)=>a+(o.rep_name?(o.lona_qty+o.fayf_qty)*commOf(o.rep_name)+totePcs(o)*TOTE_RATE:0),0);
   const ex=D.expenses.filter(x=>inM(x.created_at)), exp=ex.reduce((a,x)=>a+x.amount,0);
   const got=D.payments.filter(x=>inM(x.created_at)).reduce((a,x)=>a+x.amount,0);
@@ -496,7 +498,7 @@ document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if
 $('chips').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; filt=b.dataset.f; drawOrders(); };
 function printOrder(o){
   const d=new Date(o.created_at), dt=d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  const rows=[['لونا',o.lona_qty,o.lona_price],['فايف ستار',o.fayf_qty,o.fayf_price]].concat(itx(o).map(i=>['توت باگ - '+esc(i.variant),i.qty,i.price])).filter(r=>r[1]>0)
+  const rows=[['لونا',o.lona_qty,o.lona_price],['فايف ستار',o.fayf_qty,o.fayf_price]].concat(itx(o).map(i=>[(isTote(i)?'توت باگ - ':'')+esc(i.variant),i.qty,i.price])).filter(r=>r[1]>0)
     .map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${fmt(r[2])}</td><td>${fmt(r[1]*r[2])}</td></tr>`).join('');
   const html=`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>طلب ${o.id}</title><style>@page{size:A5;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#000;margin:0;font-size:14px;line-height:1.7}h1{font-size:20px;margin:0}.h{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #000;padding:6px;text-align:center}.t{font-size:18px;font-weight:700}.s{display:flex;justify-content:space-between;margin-top:44px}.s div{width:40%;border-top:1px solid #000;text-align:center;padding-top:4px}</style></head><body>
 <div class="h"><div><h1>كيبلر للتجارة العامة</h1><div>وصل طلب جملة</div></div><div>رقم الطلب: <b>#${o.id}</b><br>${dt}</div></div>

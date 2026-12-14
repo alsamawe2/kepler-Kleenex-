@@ -373,10 +373,16 @@ $('a_go').onclick=async()=>{
 let OQ=[]; try{ OQ=JSON.parse(localStorage.getItem('kk_oq')||'[]'); }catch(e){}
 const saveQ=()=>{ try{ localStorage.setItem('kk_oq',JSON.stringify(OQ)); }catch(e){} };
 let oflush=false;
+async function putOrder(rep,args,extra){
+  const call=(fn,body)=>rep?rapi('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(body)}):sb(fn,body);
+  const fn=rep?'rep_place_order':'place_order';
+  if(extra&&extra.length){ try{ const r=await call(fn+'_v2',{a:args,p_extra:extra}); if(r) r.v2=1; return r; }catch(e){ if(e instanceof TypeError) throw e; } }
+  return call(fn,args);
+}
 async function flushOQ(){
   if(oflush||!OQ.length||!SUPABASE_URL) return; oflush=true;
   while(OQ.length){
-    try{ if(OQ[0].rep){ if(!RS) break; await rapi('/rest/v1/rpc/rep_place_order',{method:'POST',body:JSON.stringify(OQ[0].args)}); } else await sb('place_order',OQ[0].args); OQ.shift(); saveQ(); }
+    try{ if(OQ[0].rep&&!RS) break; await putOrder(OQ[0].rep,OQ[0].args,OQ[0].extra); OQ.shift(); saveQ(); }
     catch(e){ if(e instanceof TypeError) break; OQ[0].tries++; if(OQ[0].tries>=3){ OQ.shift(); saveQ(); } else { saveQ(); break; } }
   }
   oflush=false;
@@ -494,6 +500,7 @@ async function doSend(){
   const rep=$('rep').value.trim(), bagTxt=PRODUCTS.filter(p=>p.note&&qty[p.id]).map(p=>`${p.name}: ${qty[p.id]} ${p.unit} (${qty[p.id]*p.box} ${p.pu||'قطعة'}) × ${fmt(p.price)} = ${fmt(qty[p.id]*p.price)}`).join(' | '), note=[$('note').value.trim(),bagTxt].filter(Boolean).join(' | ');
   const btn=$('send'); btn.disabled=true; btn.textContent='جاري الإرسال…';
   let saved=null;
+  const extra=PRODUCTS.filter(p=>p.note&&qty[p.id]).map(p=>({p:p.id,q:qty[p.id]}));
   const items=PRODUCTS.filter(p=>p.v&&qty[p.id]).map(p=>({p:'tote',v:p.v,q:qty[p.id]}));
   const fa=($('area').value.trim()?$('area').value.trim()+' - ':'')+v.addr;
   const args={p_shop:v.shop,p_phone:v.phone,p_addr:fa,p_rep:rep,p_note:note,p_lona:0,p_fayf:qty.fayf,p_key:newKey()};
@@ -502,14 +509,14 @@ async function doSend(){
   if(SUPABASE_URL&&PICK&&RS){
     const ra={p_customer:PICK.id,p_lona:0,p_fayf:qty.fayf,p_note:note,p_key:args.p_key};
     if(items.length) ra.p_items=items;
-    try{ saved=await rapi('/rest/v1/rpc/rep_place_order',{method:'POST',body:JSON.stringify(ra)}); repOrder=true; }
-    catch(e){ saved=null; if(e instanceof TypeError){ OQ.push({tries:0,rep:true,args:ra}); saveQ(); } }
+    try{ saved=await putOrder(true,ra,extra); repOrder=true; }
+    catch(e){ saved=null; if(e instanceof TypeError){ OQ.push({tries:0,rep:true,args:ra,extra}); saveQ(); } }
   }else if(SUPABASE_URL){
-    try{ saved=await sb('place_order',args); }
-    catch(e){ saved=null; OQ.push({tries:0,args}); saveQ(); }
+    try{ saved=await putOrder(false,args,extra); }
+    catch(e){ saved=null; OQ.push({tries:0,args,extra}); saveQ(); }
   }
   const no=saved?saved.id:Date.now().toString().slice(-6);
-  const sum=saved?saved.total+PRODUCTS.filter(p=>p.note).reduce((a,p)=>a+qty[p.id]*p.price,0):total;
+  const sum=saved?saved.total+(saved.v2?0:1)*PRODUCTS.filter(p=>p.note).reduce((a,p)=>a+qty[p.id]*p.price,0):total;
   const lines=PRODUCTS.filter(p=>qty[p.id]).map(p=>{
     const pr=(saved&&saved.lona_price!=null&&(p.id==='lona'||p.id==='fayf'))?(p.id==='lona'?saved.lona_price:saved.fayf_price):p.price;
     return `• ${p.name}: ${qty[p.id]} ${p.unit} × ${fmt(pr)} = ${fmt(qty[p.id]*pr)}`;});

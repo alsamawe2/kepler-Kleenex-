@@ -37,8 +37,6 @@ header p{color:var(--mute);font-size:13px}
 .inst{display:none}
 .x{min-height:36px;padding:0 12px;font-size:13px}
 .back{min-height:48px;padding:0 18px;font-size:15px}
-.note{padding-block:9px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
-.note b{color:var(--ink);font-weight:500}
 /* steps */
 .trk{position:sticky;top:0;z-index:6;display:flex;margin:0 -16px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line)}
 .trk button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--mute);font-size:14px}
@@ -46,33 +44,39 @@ header p{color:var(--mute);font-size:13px}
 .trk .ok{color:var(--ink)}.trk .ok i::after{content:" ✓";color:var(--acc)}
 .trk .on{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}
 h2{font-size:13px;font-weight:500;color:var(--mute);margin:22px 4px 8px}
-/* product list */
-.grp{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.prod{display:grid;grid-template-columns:68px minmax(0,1fr);gap:10px 12px;align-items:start;padding:14px;border-top:1px solid var(--line)}
-.prod:first-child{border-top:0}
-.prod.on{background:var(--tint)}
-.pic{grid-row:1/3;width:68px;height:68px;object-fit:cover;border:0;border-radius:8px;background:#fff;cursor:zoom-in;align-self:start}
-.info{min-width:0}
-.prod>.step{grid-column:2;justify-self:end}
-.info h3{font-size:15px;font-weight:600;line-height:1.4}
-.spec{color:var(--mute);font-size:12.5px}
-.price{font-size:13px;color:var(--mute);margin-top:2px}
-.price small{display:block;font-size:12px}
-.price b{font-size:15px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.sub{display:block;font-size:12.5px;color:var(--acc);font-weight:500;font-variant-numeric:tabular-nums;min-height:1em}
-.tv{display:flex;gap:6px;margin-top:6px}
-.tv img{width:30px;height:30px;object-fit:cover;border:1px solid var(--line);border-radius:4px;cursor:pointer;opacity:.55}
+/* hero */
+.hero{padding:24px 0 18px}
+.hero h2{font-size:25px;line-height:1.5;font-weight:700;color:var(--ink);margin:0}
+.hero u{text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:10px}
+.hero p{color:var(--mute);font-size:14px;margin:14px 0 18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 0;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.stats div+div{border-inline-start:1px solid var(--line)}
+.stats b{display:block;font-size:18px;font-weight:700}.stats span{font-size:12px;color:var(--mute)}
+.cta{display:flex;align-items:center;justify-content:center;margin-top:14px;text-decoration:none}
+body[data-step="2"] .hero,body[data-step="3"] .hero{display:none}
+/* product grid */
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:16px}
+.prod{display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;transition:border-color .2s}
+.prod.on{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pic{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#fff;cursor:zoom-in}
+.info{flex:1;display:flex;flex-direction:column;gap:2px;padding:0 4px;min-width:0}
+.cat{font-size:11.5px;color:var(--mute)}
+.info h3{font-size:14px;font-weight:600;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.spec{color:var(--mute);font-size:12px;line-height:1.5}
+.price{margin-top:auto;padding-top:6px;font-size:12px;color:var(--mute)}
+.price b{font-size:17px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.price small{display:block;font-size:11.5px}
+.sub{font-size:12px;color:var(--acc);font-weight:600;font-variant-numeric:tabular-nums;min-height:18px}
+.tv{display:flex;gap:6px;margin-top:4px}
+.tv img{width:28px;height:28px;object-fit:cover;border:1px solid var(--line);border-radius:6px;cursor:pointer;opacity:.55}
 .tv img.sel{border-color:var(--acc);opacity:1}
-.vars{grid-column:1/-1;margin-top:6px;border-top:1px dashed var(--line)}
-.vr{display:flex;align-items:center;gap:10px;padding:8px 0 0}
-.vr>span:first-child{flex:1;font-size:14px}
-.vr .sub{min-height:0}
-.vr.on>span:first-child{font-weight:600}
-.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--field);overflow:hidden}
+.add{min-height:44px;border:0;border-radius:10px;background:var(--acc);color:var(--on);font-size:14px;font-weight:700}
+.prod.on .add,.prod:not(.on) .step{display:none}
+.step{display:flex;align-items:center;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:10px;background:var(--field);overflow:hidden}
 .step button,.step input{width:44px;height:44px;border:0;background:none;font:500 18px inherit;color:var(--ink);text-align:center}
-.step input{width:44px;font-size:15px;font-weight:600;border-inline:1px solid var(--line);border-radius:0;font-variant-numeric:tabular-nums}
+.step input{flex:1;min-width:0;font-size:15px;font-weight:700;border-inline:1px solid var(--line);border-radius:0;font-variant-numeric:tabular-nums}
 .step button:active{background:var(--acc);color:var(--on)}
-.on .step{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.add:active,.send:active,.back:active{opacity:.85}
 #lb{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;background:rgba(4,7,12,.92);cursor:zoom-out}
 #lb.on{display:grid}
 #lb img{width:100%;height:100%;object-fit:contain;touch-action:pinch-zoom}
@@ -139,7 +143,6 @@ section{animation:stin .18s var(--eo)}
 <button class="inst" id="inst" type="button">ثبّت التطبيق</button>
 <button class="acct" id="acct" type="button">دخول</button>
 </div></header>
-<div class="wrap note">الدفع عند الاستلام · <b>نتصل بيك لتأكيد كل طلب</b></div>
 
 <main class="wrap">
 <div class="done" id="done"><div class="ck"></div><h2>وصل طلبك</h2><p id="doneTxt"></p><p class="spec">راح نتصل بيك لتأكيد الطلب. الدفع عند الاستلام.</p><button class="send" id="again" type="button" style="width:100%;margin-top:16px">طلب جديد</button></div>
@@ -151,6 +154,10 @@ section{animation:stin .18s var(--eo)}
   <div class="rl" id="rl"></div>
   <div class="picked" id="picked" hidden><span></span><button class="x" id="unpick" type="button">تغيير</button></div>
 </div>
+<div class="hero"><h2>مناديل وأكياس بسعر الجملة <u>لمحلات ومطاعم كربلاء</u></h2>
+<p>اختار الكمية، عبّي بياناتك، ونتصل بيك نأكد الطلب.</p>
+<div class="stats"><div><b id="pc"></b><span>صنف متوفر</span></div><div><b>كاش</b><span>عند الاستلام</span></div><div><b>هاتفياً</b><span>تأكيد كل طلب</span></div></div>
+<a class="send cta" href="#list">اطلب الآن</a></div>
 <nav class="trk" id="steps" aria-label="خطوات الطلب"><button type="button" data-s="1" class="on"><i>1</i><span>المنتجات</span></button><button type="button" data-s="2"><i>2</i><span>البيانات</span></button><button type="button" data-s="3"><i>3</i><span>المراجعة</span></button></nav>
 <section id="st1">
 <div id="list"></div></section>
@@ -210,8 +217,8 @@ const PRODUCTS = [
   {id:'pharm', name:'علاگة صيدلية', unit:'ألف', price:99000, box:1000, spec:'علاگة صيدلية · 1000 قطعة', note:1, imgs:['ph1','ph2']},
   {id:'sponge', name:'إسفنج', unit:'بالة', price:6000, box:10, spec:'بالة إسفنج · 10 قطع', note:1},
   {id:'big', name:'علاگة كبير', unit:'كيس', price:55000, box:20, pu:'كيلو', spec:'20 كيلو بالكيس', note:1},
-  {id:'ts1000', g:'ts', name:'علاگة صيدلية تيشيرت — 1000 قطعة', o:'1000 قطعة', unit:'ربطة', price:16500, box:1000, note:1},
-  {id:'ts2000', g:'ts', name:'علاگة صيدلية تيشيرت — 2000 قطعة', o:'2000 قطعة', unit:'ربطة', price:32000, box:2000, note:1},
+  {id:'ts1000', img:'tsA', name:'علاگة صيدلية تيشيرت — 1000 قطعة', spec:'ربطة 1000 قطعة', unit:'ربطة', price:16500, box:1000, note:1},
+  {id:'ts2000', img:'tsB', name:'علاگة صيدلية تيشيرت — 2000 قطعة', spec:'ربطة 2000 قطعة', unit:'ربطة', price:32000, box:2000, note:1},
   {id:'tote0', name:'توت باگ — بنفسجي', unit:'قطعة', price:1000, box:1, spec:'شنطة قماش مطبوعة · بنفسجي / وردي', v:'بنفسجي'},
   {id:'tote1', name:'توت باگ — أخضر', unit:'قطعة', price:1000, box:1, spec:'شنطة قماش مطبوعة · أخضر', v:'أخضر'},
   {id:'tote2', name:'توت باگ — بيج', unit:'قطعة', price:1000, box:1, spec:'شنطة قماش مطبوعة · بيج', v:'بيج'}
@@ -342,33 +349,17 @@ function animateTotal(to){
 
 ['tote0','tote1','tote2'].forEach(k=>IMGS[k]='img/'+k+'.webp');
 const stepper=p=>`<div class="step"><button type="button" data-id="${p.id}" data-d="-1" aria-label="نقص ${p.name}">−</button><input id="q_${p.id}" inputmode="numeric" value="0" aria-label="كمية ${p.name}"><button type="button" data-id="${p.id}" data-d="1" aria-label="زيادة ${p.name}">+</button></div>`;
-const GROUPS=[['مناديل',['fayf']],['أكياس وعلاگات',['bag','pharm','ts','big']],['إسفنج وشنط قماش',['sponge','tote']]];
+const cat=p=>p.id==='fayf'?'مناديل':p.id==='sponge'?'إسفنج':p.v?'شنط قماش':'أكياس وعلاگات';
 function render(){
-  const T=PRODUCTS.filter(p=>p.v), TS=PRODUCTS.filter(p=>p.g==='ts'), P=PRODUCTS.filter(p=>!p.v&&!p.g);
-  const tv=ks=>`<div class="tv">${ks.map((k,i)=>`<img loading="lazy" decoding="async" src="${IMGS[k[0]]}" alt="${k[1]}" data-t="${k[0]}" class="${i?'':'sel'}">`).join('')}</div>`;
-  const vars=L=>`<div class="vars">${L.map(p=>`<div class="vr" id="c_${p.id}"><span>${p.v||p.o}</span><span class="sub" id="l_${p.id}"></span>${stepper(p)}</div>`).join('')}</div>`;
-  const pic=(k,alt,id)=>`<img loading="lazy" decoding="async" class="pic"${id?` id="${id}"`:''} src="${IMGS[k]}" alt="${alt}">`;
-  const H={};
-  P.forEach(p => H[p.id]=`
-  <div class="prod" id="c_${p.id}">${pic(p.imgs?p.imgs[0]:p.id,p.name)}
-    <div class="info"><h3>${p.name}</h3><div class="spec">${p.spec||p.unit+' '+p.box+' علبة · 600 سحبة للعلبة'}</div>
-      <div class="price"><b>${fmt(p.price)}</b> د.ع / ${p.unit}<small>${fmt(Math.round(p.price/p.box))} د.ع ${p.note?'لل'+(p.pu||'قطعة'):'للعلبة'}</small></div>
-      <span class="sub" id="l_${p.id}"></span>${p.imgs?tv(p.imgs.map(k=>[k,''])):''}</div>
-    ${stepper(p)}
-  </div>`);
-  H.tote=T.length&&`
-  <div class="prod" id="tg">${pic(T[0].id,'توت باگ','tpic')}
-    <div class="info"><h3>توت باگ</h3><div class="spec">شنطة قماش مطبوعة · 3 ألوان</div>
-      <div class="price"><b>${fmt(T[0].price)}</b> د.ع / قطعة</div>${tv(T.map(p=>[p.id,p.v]))}</div>
-    ${vars(T)}
-  </div>`;
-  H.ts=TS.length&&`
-  <div class="prod" id="tsg">${pic('tsA','علاگة صيدلية تيشيرت')}
-    <div class="info"><h3>علاگة صيدلية تيشيرت</h3><div class="spec">ربطة 1000 أو 2000 قطعة</div>
-      <div class="price">من <b>${fmt(TS[0].price)}</b> د.ع / ربطة</div>${tv([['tsA',''],['tsB','']])}</div>
-    ${vars(TS)}
-  </div>`;
-  $('list').innerHTML=GROUPS.map(([t,ks])=>`<h2>${t}</h2><div class="grp">${ks.map(k=>H[k]||'').join('')}</div>`).join('');
+  $('pc').textContent=PRODUCTS.length;
+  $('list').innerHTML=PRODUCTS.map(p=>`
+  <div class="prod" id="c_${p.id}"><img loading="lazy" decoding="async" class="pic" src="${thumb(p)}" alt="${p.name}">
+    <div class="info"><span class="cat">${cat(p)}</span><h3>${p.name}</h3><div class="spec">${p.spec||p.unit+' '+p.box+' علبة · 600 سحبة للعلبة'}</div>
+      ${p.imgs?`<div class="tv">${p.imgs.map((k,i)=>`<img loading="lazy" decoding="async" src="${IMGS[k]}" alt="" data-t="${k}" class="${i?'':'sel'}">`).join('')}</div>`:''}
+      <div class="price"><b>${fmt(p.price)}</b> د.ع / ${p.unit}<small>${p.box>1?fmt(Math.round(p.price/p.box))+' د.ع '+(p.note?'لل'+(p.pu||'قطعة'):'للعلبة'):'&nbsp;'}</small></div>
+      <span class="sub" id="l_${p.id}"></span></div>
+    <button class="add" type="button" data-id="${p.id}" data-d="1">+ أضف للطلب</button>${stepper(p)}
+  </div>`).join('');
 }
 function update(){
   let total=0;
@@ -468,7 +459,7 @@ function syncSaved(){
   $('savedBox').hidden=!c; $('idf').hidden=c;
   if(c){ $('sbn').textContent=v.shop; $('sbd').textContent=[v.phone,v.area,v.addr].filter(Boolean).join(' · '); }
 }
-function thumb(p){ return IMGS[p.v?p.id:p.g==='ts'?'tsA':p.imgs?p.imgs[0]:p.id]; }
+function thumb(p){ return IMGS[p.img||(p.imgs?p.imgs[0]:p.id)]; }
 function renderReview(){
   const v=vals(), rep=$('rep').value.trim(), note=$('note').value.trim(), L=PRODUCTS.filter(p=>qty[p.id]);
   const tot=L.reduce((a,p)=>a+qty[p.id]*p.price,0);

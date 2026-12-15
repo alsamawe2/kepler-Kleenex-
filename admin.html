@@ -14,7 +14,7 @@
 <title>إدارة كيبلر للتجارة العامة</title>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0a0e16;--card:#121926;--field:#0e1522;--ink:#e8eef7;--mute:#8a9ab0;--line:#1f2b3d;--green:#2fd392;--blue:#4f8cff;--on:#06101c;--red:#ff6b6b;--amber:#f2b84b;--r:10px;--eo:cubic-bezier(.23,1,.32,1)}
+:root{color-scheme:dark;--bg:#0a0e16;--card:#121926;--field:#0e1522;--ink:#e8eef7;--mute:#8a9ab0;--line:#1f2b3d;--green:#2fd392;--blue:#4f8cff;--on:#06101c;--red:#ff6b6b;--amber:#f2b84b;--r:14px;--eo:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -45,11 +45,11 @@ h2{font-size:16px;margin:2px 0 10px}
 .tabs .btn.on,.chips .btn.on{background:var(--green);border-color:var(--green);color:var(--on);font-weight:700}
 /* home */
 #hello{margin-top:12px;font-size:14px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
-.sc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.cards{display:flex;flex-wrap:wrap;gap:1px;margin:12px 0 18px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sc{flex:1 1 0;padding:14px 8px;background:var(--card);text-align:center}
 .sc small{display:block;color:var(--mute);font-size:12.5px;margin-bottom:2px}
 .sc b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
-.sc.hero{grid-column:1/-1;padding:18px}
+.sc.hero{flex-basis:100%;padding:18px}
 .sc.hero b{font-size:30px;line-height:1.3;color:var(--green)}
 #s2::after{content:" د.ع";font-size:15px;font-weight:500;color:var(--mute)}
 #alerts:not(:empty){margin-bottom:18px}

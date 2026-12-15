@@ -38,8 +38,8 @@ const Back=(()=>{ const st=[]; let skip=0;
 // سحب للتحديث داخل التطبيق المثبّت (المتصفح ما يوفره بوضع standalone)
 (()=>{ if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone)) return;
   const ui=document.createElement('div'); ui.setAttribute('aria-hidden','true');
-  ui.style.cssText='position:fixed;top:0;left:50%;z-index:99;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;border:1px solid #e3dfd6;display:grid;place-items:center;transform:translateY(-60px);pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.12)';
-  ui.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1c1b19" stroke-width="2.5" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>';
+  ui.style.cssText='position:fixed;top:0;left:50%;z-index:99;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#121926;border:1px solid #1f2b3d;display:grid;place-items:center;transform:translateY(-60px);pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.12)';
+  ui.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2fd392" stroke-width="2.5" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>';
   addEventListener('DOMContentLoaded',()=>document.body.appendChild(ui));
   let y0=null, d=0, busy=false; const MAX=90, GO=64;
   const blocked=t=>t.closest('.sheet:not([hidden]),#lb.on,.rl,.tabs,.chips,input,textarea,select');

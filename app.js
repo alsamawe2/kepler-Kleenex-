@@ -1,5 +1,5 @@
-const SUPABASE_URL = 'https://yuxfdjovcxhjcsxojvcw.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_yzzLYjI8qEdjXUROB4GCEQ_uIEtwnaW'; // anon public key فقط
+const SUPABASE_URL = 'https://tfcbluygxnoatulvaivq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_c3n5VopJH7uni4Fjk2hoBg_DG6IjpBP'; // anon public key فقط
 const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n||0).toLocaleString('en-US');
 const nz=t=>digits(t).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652]/g,'');

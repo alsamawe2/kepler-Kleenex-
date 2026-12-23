@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://yuxfdjovcxhjcsxojvcw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://tfcbluygxnoatulvaivq.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
-<title>فحص النظام</title><link rel="stylesheet" href="app.css?v=32">
+<title>فحص النظام</title><link rel="stylesheet" href="app.css?v=33">
 <style>body{padding:16px;max-width:640px;margin:0 auto}h1{font-size:18px;font-weight:600}.oc{margin:8px 0;gap:2px}</style></head><body>
 <h1>فحص نظام كيبلر</h1>
 <div id="out"></div>
 <button class="btn pri" id="rs">مسح الكاش وتحديث</button>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 <script>
 const line=(ok,t,d)=>$('out').insertAdjacentHTML('beforeend',`<div class="oc"><div class="r1"><b>${t}</b><span class="tag ${ok?'ok':'no'}">${ok?'شغّال':'خلل'}</span></div><span class="mute">${esc(d)}</span></div>`);
 (async()=>{
@@ -17,7 +17,7 @@ const line=(ok,t,d)=>$('out').insertAdjacentHTML('beforeend',`<div class="oc"><d
   await anon('get_customer',{p_phone:'07000000000'}).then(()=>line(1,'قاعدة البيانات','متصلة'),e=>line(0,'قاعدة البيانات',errMsg(e)+' '+(e.status||'')));
   await post('/auth/v1/token?grant_type=password',{email:'test@example.com',password:'wrong-pass-123'}).catch(e=>line(e.status===400,'تسجيل الدخول',e.status===400?'رفض الحساب الوهمي، وهذا المطلوب':errMsg(e)));
   // طلب GET ينفّذ للقراءة فقط، فما يسجل أي طلب: 404 يعني الدالة غير موجودة
-  const e=await http('/rest/v1/rpc/place_order_v2?a=%7B%7D').catch(e=>e), off=e&&e.status===404; line(!off&&!(e instanceof TypeError),'المنتجات الجديدة',off?'شغّل supabase-products.sql بـ SQL Editor':e instanceof TypeError?errMsg(e):'مفعّلة');
+  const e=await http('/rest/v1/rpc/place_order_v2?a=%7B%7D').catch(e=>e), off=e&&e.status===404; line(!off&&!(e instanceof TypeError),'المنتجات الجديدة',off?'شغّل supabase.sql بـ SQL Editor':e instanceof TypeError?errMsg(e):'مفعّلة');
 })();
 $('rs').onclick=async()=>{
   if('serviceWorker' in navigator) await Promise.all((await navigator.serviceWorker.getRegistrations()).map(x=>x.unregister()));

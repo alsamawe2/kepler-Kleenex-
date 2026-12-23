@@ -1,5 +1,5 @@
-const V = 'kepler-kleenex-v32';
-const SHELL = ['index.html', 'rep.html', 'admin.html', 'app.css?v=32', 'app.js?v=32', 'manifest.json', 'icon-192.png', 'apple-touch-icon.png', 'fonts/readex-ar.woff2', 'fonts/readex-la.woff2',
+const V = 'kepler-kleenex-v33';
+const SHELL = ['index.html', 'rep.html', 'admin.html', 'app.css?v=33', 'app.js?v=33', 'manifest.json', 'icon-192.png', 'apple-touch-icon.png', 'fonts/readex-ar.woff2', 'fonts/readex-la.woff2',
   ...['logo', 'fayf', 'bag', 'sp', 'big', 'ph1', 'ph2', 'tsA', 'tsB', 'tote0', 'tote1', 'tote2'].map(n => `img/${n}.webp`)];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));

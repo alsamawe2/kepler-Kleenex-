@@ -1,26 +1,19 @@
-const V = 'kepler-kleenex-v31';
-const SHELL = ['app.js', 'rep.html', 'admin.html', './', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'img/logo.webp', 'img/fayf.webp', 'img/bag.webp', 'img/sp.webp', 'img/big.webp', 'img/ph1.webp', 'img/ph2.webp', 'img/tsA.webp', 'img/tsB.webp', 'img/tote0.webp', 'img/tote1.webp', 'img/tote2.webp'];
-const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+const V = 'kepler-kleenex-v32';
+const SHELL = ['index.html', 'rep.html', 'admin.html', 'app.css?v=32', 'app.js?v=32', 'manifest.json', 'icon-192.png', 'apple-touch-icon.png', 'fonts/readex-ar.woff2', 'fonts/readex-la.woff2',
+  ...['logo', 'fayf', 'bag', 'sp', 'big', 'ph1', 'ph2', 'tsA', 'tsB', 'tote0', 'tote1', 'tote2'].map(n => `img/${n}.webp`)];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// الصفحات: الشبكة أولاً ثم الكاش. باقي ملفات الموقع: الكاش أولاً (رقم V و?v= يتغير مع كل نشر)
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
-  if (req.method !== 'GET') return;
-  if (req.mode === 'navigate') {
-    const home = url.pathname.endsWith('/') || url.pathname.endsWith('index.html');
-    const key = home ? 'index.html' : req;
-    e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(key, c)); } return r; })
-      .catch(() => caches.match(key).then(h => h || caches.match('index.html'))));
-    return;
-  }
-  if (url.origin === location.origin || FONTS.includes(url.hostname)) {
-    e.respondWith(caches.match(req).then(hit => {
-      const net = fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(req, c)); } return r; }).catch(() => hit);
-      return hit || net;
-    }));
-  }
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  const page = req.mode === 'navigate';
+  const key = page ? url.pathname.split('/').pop() || 'index.html' : req;
+  const net = () => fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(key, c)); } return r; });
+  if (page) e.respondWith(net().catch(() => caches.match(key).then(h => h || caches.match('index.html'))));
+  else if (!url.searchParams.has('t')) e.respondWith(caches.match(req).then(h => h || net()));
 });

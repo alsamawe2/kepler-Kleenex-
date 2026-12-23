@@ -10,6 +10,8 @@ const fillAreas=(extra=[])=>{ $('areas').innerHTML=[...new Set(AREAS.concat(extr
 const LBL = {new:'جديد', delivered:'تم التسليم', canceled:'ملغي'};
 const TOTE_RATE = 50; // عمولة التوت باگ: 500 لكل 10 قطع
 const isTote=i=>!i.product_id||i.product_id==='tote';
+// عمولة صنف من جدول المنتجات. الاحتياط للقواعد اللي بعدها ما بيها عمود commission
+const itemComm=(i,P)=>{ const p=P.find(x=>(x.pid||x.id)===(i.product_id||'tote')); return i.qty*(p&&p.commission!=null?p.commission:isTote(i)?TOTE_RATE:0); };
 const itemsText=list=>list.map(i=>(isTote(i)?'توت ':'')+i.variant+' '+i.qty).join(' · ');
 const stamp=d=>{ d=new Date(d); return d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); };
 const isToday=d=>new Date(d).toDateString()===new Date().toDateString();
@@ -51,7 +53,8 @@ async function http(path,opt={},tok){
 const post=(path,body,tok)=>http(path,{method:'POST',body:JSON.stringify(body)},tok);
 const anon=(fn,args)=>post('/rest/v1/rpc/'+fn,args);
 const canRetry=e=>e instanceof TypeError||e.message==='auth'||e.status===401||e.status===429||e.status>=500;
-const errMsg=e=>e instanceof TypeError?'ما كو إنترنت. جرب مرة ثانية.':e.status||e.message==='auth'?'صار خطأ، جرب مرة ثانية.':e.message;
+const netMsg=()=>navigator.onLine?'السيرفر ما يرد.':'ما كو إنترنت.';
+const errMsg=e=>e instanceof TypeError?netMsg()+' جرب مرة ثانية.':e.status||e.message==='auth'?'صار خطأ، جرب مرة ثانية.':e.message;
 async function toEmail(v){
   const p=phoneOf(v); if(!okPhone(p)) return v.trim().toLowerCase();
   const e=await anon('login_email',{p_phone:p}); if(!e) throw new Error('الرقم غير مسجل'); return e.toLowerCase();

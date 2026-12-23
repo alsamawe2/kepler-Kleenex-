@@ -82,6 +82,14 @@ insert into public.products (id, name, price, sort) values
   ('tote','توت باگ',1000,8)
 on conflict (id) do nothing;
 
+-- active: يظهر بالموقع. commission: عمولة المندوب للوحدة (فايف ستار عمولته من حساب المندوب)
+do $$ begin
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'products' and column_name = 'commission') then
+    alter table public.products add column active boolean not null default true, add column commission int not null default 0 check (commission >= 0);
+    update public.products set commission = 50 where id = 'tote';
+  end if;
+end $$;
+
 -- المخزون: وارد، مسلّم، محجوز للطلبات الجديدة
 create or replace view public.stock_levels with (security_invoker = true) as
 with sold as (
@@ -220,8 +228,11 @@ begin
   if not found then raise exception 'cannot cancel'; end if;
 end $$;
 
-create or replace function public.rep_products() returns table (id text, name text, price int) language sql stable security definer set search_path = '' as
-$$ select p.id, p.name, p.price from public.products p where public.my_rep() is not null order by p.sort $$;
+drop function if exists public.rep_products();
+create function public.rep_products() returns table (id text, name text, price int, active boolean, commission int) language sql stable security definer set search_path = '' as
+$$ select p.id, p.name, p.price, p.active, p.commission from public.products p where public.my_rep() is not null order by p.sort $$;
+create or replace function public.catalog() returns table (id text, price int, active boolean) language sql stable security definer set search_path = '' as
+$$ select p.id, p.price, p.active from public.products p $$;
 -- يرجّع اسم المحل بس. العنوان ما ينكشف لأي شخص يكتب رقم الهاتف
 create or replace function public.get_customer(p_phone text) returns table (shop_name text) language sql stable security definer set search_path = '' as
 $$ select c.shop_name from public.customers c where c.phone = p_phone and c.active $$;
@@ -231,11 +242,11 @@ $$ select r.email from public.reps r where r.phone = p_phone $$;
 revoke all on function public.is_admin(), public.my_rep(), public.on_signup(), public.on_status(), public.on_stock(),
   public._save_order(public.customers,text,text,bigint,text,text,int,jsonb,text), public.place_order(text,text,text,text,text,int,int,text,jsonb),
   public.rep_place_order(bigint,int,int,text,text,jsonb), public.place_order_v2(jsonb,jsonb), public.rep_place_order_v2(jsonb,jsonb),
-  public.rep_cancel_order(bigint), public.rep_products(), public.get_customer(text), public.login_email(text) from public, anon, authenticated;
+  public.rep_cancel_order(bigint), public.rep_products(), public.catalog(), public.get_customer(text), public.login_email(text) from public, anon, authenticated;
 grant execute on function public.is_admin(), public.my_rep(), public.rep_place_order(bigint,int,int,text,text,jsonb),
   public.rep_place_order_v2(jsonb,jsonb), public.rep_cancel_order(bigint), public.rep_products() to authenticated;
 grant execute on function public.place_order(text,text,text,text,text,int,int,text,jsonb), public.place_order_v2(jsonb,jsonb),
-  public.get_customer(text), public.login_email(text) to anon, authenticated;
+  public.catalog(), public.get_customer(text), public.login_email(text) to anon, authenticated;
 
 -- حساب الإدارة ينعرف ببصمة الإيميل (نفس ADMINS بـ index.html)
 insert into public.admins select lower(email) from auth.users

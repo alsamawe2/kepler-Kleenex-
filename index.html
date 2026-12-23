@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="كيبلر">
 <link rel="preload" href="fonts/readex-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=33">
+<link rel="stylesheet" href="app.css?v=34">
 <style>
 html{scroll-padding-bottom:110px}
 body{padding-bottom:110px}
@@ -59,6 +59,7 @@ h2{font-size:13px;font-weight:500;color:var(--mute);margin:20px 4px 8px}
 #lb img{width:100%;height:100%;object-fit:contain;touch-action:pinch-zoom}
 #lb b{position:absolute;top:14px;inset-inline-end:14px;width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:18px}
 /* form */
+.offx{color:var(--mute);font-size:14px;text-align:center;padding:12px 0}
 .again{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;margin-top:16px;padding:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14px;text-align:start}
 .again span{flex:1;min-width:0;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .again b{color:var(--acc);font-weight:600}
@@ -176,7 +177,7 @@ section{animation:stin .18s var(--eo)}
 <button class="send" id="send" type="button">التالي</button>
 </div></div>
 
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 <script>
 // التطبيق المثبّت يفتح واجهة الدور المحفوظ، إلا إذا جاي لتسجيل الدخول أو للطلب كمحل
 if(matchMedia('(display-mode: standalone)').matches&&location.hash!=='#login'&&location.search!=='?shop'){ const r=LS.get('kk_role'); if(r==='rep'||r==='admin') location.replace(r+'.html'); }
@@ -271,10 +272,10 @@ function animateTotal(to){
 }
 
 function drawLast(){
-  const o=JSON.parse(LS.get('kk_last')||'{}'), L=PRODUCTS.filter(p=>o[p.id]); $('rep_last').hidden=!L.length||cnt()>0;
+  const o=JSON.parse(LS.get('kk_last')||'{}'), L=PRODUCTS.filter(p=>o[p.id]&&!p.off); $('rep_last').hidden=!L.length||cnt()>0;
   $('rep_last').lastElementChild.textContent=L.map(p=>p.name+' × '+o[p.id]).join('، ');
 }
-$('rep_last').onclick=()=>{ const o=JSON.parse(LS.get('kk_last')); PRODUCTS.forEach(p=>qty[p.id]=qtyOf(o[p.id])); update(); drawLast(); };
+$('rep_last').onclick=()=>{ const o=JSON.parse(LS.get('kk_last')); PRODUCTS.forEach(p=>qty[p.id]=p.off?0:qtyOf(o[p.id])); update(); drawLast(); };
 const stepper=p=>`<div class="step"><button type="button" data-id="${p.id}" data-d="-1" aria-label="نقص ${p.name}">−</button><input id="q_${p.id}" inputmode="numeric" value="0" aria-label="كمية ${p.name}"><button type="button" data-id="${p.id}" data-d="1" aria-label="زيادة ${p.name}">+</button></div>`;
 const cat=p=>p.id==='fayf'?'مناديل':p.id==='sponge'?'إسفنج':p.v?'شنط قماش':'أكياس وعلاگات';
 function render(){
@@ -284,8 +285,16 @@ function render(){
       ${p.imgs?`<div class="tv">${p.imgs.map((k,i)=>`<img loading="lazy" decoding="async" src="${IMGS[k]}" alt="" data-t="${k}" class="${i?'':'sel'}">`).join('')}</div>`:''}
       <div class="price"><b>${fmt(p.price)}</b> د.ع / ${p.unit}<small>${p.box>1?fmt(Math.round(p.price/p.box))+' د.ع '+(p.note?'لل'+(p.pu||'قطعة'):'للعلبة'):'&nbsp;'}</small></div>
       <span class="sub" id="l_${p.id}"></span></div>
-    <button class="add" type="button" data-id="${p.id}" data-d="1">+ أضف للطلب</button>${stepper(p)}
+    ${p.off?`<div class="offx">غير متوفر حالياً</div>`:`<button class="add" type="button" data-id="${p.id}" data-d="1">+ أضف للطلب</button>`}${stepper(p)}
   </div>`).join('');
+}
+// الأسعار والتوفر من القاعدة، والمكتوب بـ PRODUCTS احتياط إذا ما كو نت
+function applyCatalog(j){
+  JSON.parse(j||'[]').forEach(r=>PRODUCTS.filter(p=>p.id===r.id||(p.v&&r.id==='tote')).forEach(p=>{ p.price=r.price; p.off=!r.active; if(p.off) qty[p.id]=0; }));
+}
+async function syncCatalog(){
+  try{ const j=JSON.stringify(await anon('catalog',{})); if(j===LS.get('kk_cat')) return; LS.set('kk_cat',j); applyCatalog(j); }catch(e){ return; }
+  render(); update(); drawLast(); if(STEP>1&&!cnt()) setStep(1); else if(STEP===3) renderReview();
 }
 function update(){
   let total=0;
@@ -332,8 +341,7 @@ $('phone').addEventListener('input',async()=>{
   try{ const rows=await anon('get_customer',{p_phone:ph});
     if(rows&&rows[0]){
       if(!$('shop').value.trim()) $('shop').value=rows[0].shop_name||'';
-      if(!$('addr').value.trim()) $('addr').value=rows[0].address||'';
-      $('e_phone').style.color='var(--acc)'; $('e_phone').textContent='أهلاً بيك '+(rows[0].shop_name||'')+'، عبّينا بياناتك'; }
+      $('e_phone').style.color='var(--acc)'; $('e_phone').textContent='أهلاً بيك '+(rows[0].shop_name||''); }
   }catch(e){}
 });
 async function doSend(){
@@ -356,7 +364,7 @@ async function doSend(){
     const sum=saved?saved.total+(saved.v2?0:1)*PRODUCTS.filter(p=>p.note).reduce((a,p)=>a+qty[p.id]*p.price,0):total;
     $('doneT').textContent=saved?'وصل طلبك':'انحفظ طلبك بالجهاز';
     $('doneTxt').textContent=(saved?`رقم الطلب #${saved.id} · `:'')+`المجموع ${fmt(sum)} د.ع`;
-    $('doneS').textContent=saved?'راح نتصل بيك لتأكيد الطلب. الدفع عند الاستلام.':'ما كو نت هسه. ينرسل تلقائياً أول ما يرجع، فلا تعيد إرساله. إذا سكّرت الصفحة افتحها مرة ثانية لما يرجع النت.';
+    $('doneS').textContent=saved?'راح نتصل بيك لتأكيد الطلب. الدفع عند الاستلام.':'ما وصل للسيرفر هسه. ينرسل تلقائياً أول ما يرجع الاتصال، فلا تعيد إرساله. إذا سكّرت الصفحة افتحها مرة ثانية لما يرجع النت.';
     $('done').style.display='block'; $('done').scrollIntoView({behavior:'smooth'});
     if(!PICK){ LS.set(CK,JSON.stringify({shop:v.shop,phone:v.phone,area:$('area').value.trim(),addr:v.addr,rep})); LS.set('kk_last',JSON.stringify(qty)); }
     Object.keys(qty).forEach(k=>qty[k]=0); $('note').value=''; looked=''; editing=false; if(PICK) unpick(); update(); drawLast(); setStep(1);
@@ -414,7 +422,7 @@ $('inst').addEventListener('click',async()=>{ if(!dp) return; dp.prompt(); await
 addEventListener('appinstalled',()=>{$('inst').style.display='none';});
 if(RS.on) enterRep().catch(e=>{ if(!canRetry(e)) RS.out(); });
 addEventListener('online',flushQ); setInterval(flushQ,30000); flushQ();
-render(); update(); drawLast(); fillAreas();
+applyCatalog(LS.get('kk_cat')); render(); update(); drawLast(); fillAreas(); syncCatalog();
 </script>
 </body>
 </html>

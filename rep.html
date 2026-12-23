@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="مندوب كيبلر">
 <title>مندوب كيبلر</title>
 <link rel="preload" href="fonts/readex-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=33">
+<link rel="stylesheet" href="app.css?v=34">
 <style>
 body{padding-bottom:100px}
 .wrap{max-width:640px;margin:0 auto;padding:0 14px}
@@ -110,7 +110,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 </div></div>
 <div class="toast" id="toast" role="alert" hidden></div>
 
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 <script>
 const CACHE='kk_rep_data', S=session('kk_rep_sess',()=>{ me=null; LS.del(CACHE); $('app').hidden=true; $('nav').hidden=true; $('pend').hidden=true; $('login').hidden=false; setMode('log'); });
 const Q=outbox('kk_q',send,()=>draw(),j=>toast('السيرفر رفض طلب '+j.shop+'. راجعه وأرسله من جديد.',true));
@@ -135,7 +135,7 @@ async function load(){
     if(!me.active){ $('login').hidden=true; $('app').hidden=true; $('nav').hidden=true; $('pend').hidden=false; return; }
     $('pend').hidden=true;
     shops=sh; orders=od; visits=vs;
-    prods=pr.filter(p=>p.id!=='lona').flatMap(p=>p.id==='tote'?TV.map((v,i)=>({id:'tote'+i,name:p.name+' — '+v,price:p.price,v:v,unit:'قطعة'})):[p]);
+    prods=pr.filter(p=>p.id!=='lona').flatMap(p=>p.id==='tote'?TV.map((v,i)=>({id:'tote'+i,name:p.name+' — '+v,price:p.price,v:v,unit:'قطعة',pid:'tote',active:p.active,commission:p.commission})):[p]);
     try{ items=od.length?await S.all('order_items?select=*&order_id=gte.'+Math.min(...od.map(o=>o.id))+'&order=order_id.desc,variant'):[]; }catch(e){ items=[]; }
     LS.set(CACHE,JSON.stringify({me,shops,orders,items,prods,visits})); show(); flush();
   }catch(e){
@@ -143,7 +143,7 @@ async function load(){
     const c=!me&&JSON.parse(LS.get(CACHE)||'null');
     if(c){ ({me,shops,orders,items,prods,visits}=c); visits=visits.filter(v=>v.created_at&&isToday(v.created_at)); }
     if(me) show();
-    $('gerr').textContent=e instanceof TypeError?'ما كو إنترنت.'+(me?' هذي آخر بيانات محفوظة، وتكدر تسجل طلبات.':' جرب لاحقاً.'):'ما كدرت أجيب البيانات.';
+    $('gerr').textContent=e instanceof TypeError?netMsg()+(me?' هذي آخر بيانات محفوظة، وتكدر تسجل طلبات.':' جرب لاحقاً.'):'ما كدرت أجيب البيانات.';
   }
 }
 function show(){
@@ -168,10 +168,11 @@ function draw(){
   if(!me) return; const q=Q.size; $('qbar').hidden=!q; $('qbar').textContent=q?q+' طلب محفوظ بالجهاز وينرسل لما يرجع النت':'';
   if(tab==='today') drawToday(); else if(tab==='shops') drawShops(); else drawOrders();
 }
+const extraComm=o=>items.filter(i=>i.order_id===o.id).reduce((a,i)=>a+itemComm(i,prods),0);
 function drawToday(){
   const to=orders.filter(o=>isToday(o.created_at)&&o.status!=='canceled');
   const units=to.reduce((a,o)=>a+o.lona_qty+o.fayf_qty,0);
-  const tp=to.reduce((a,o)=>a+items.filter(i=>i.order_id===o.id&&isTote(i)).reduce((s,i)=>s+i.qty,0),0);
+  const ic=to.reduce((a,o)=>a+extraComm(o),0);
   const dow=new Date().getDay(), nw=new Date(), tg=me.target||1000;
   const mu=orders.filter(o=>{const x=new Date(o.created_at); return o.status!=='canceled'&&x.getFullYear()===nw.getFullYear()&&x.getMonth()===nw.getMonth();}).reduce((a,o)=>a+o.lona_qty+o.fayf_qty,0);
   const route=shops.filter(s=>s.route_day===dow);
@@ -182,7 +183,7 @@ function drawToday(){
     <div class="sc hero"><small>مبيعات اليوم</small><b class="cur">${fmt(to.reduce((a,o)=>a+o.total,0))}</b></div>
     <div class="sc"><small>طلبات اليوم</small><b>${to.length}</b></div>
     <div class="sc"><small>الحزم</small><b>${units}</b></div></div>
-    <div class="goal"><div class="r1"><span>عمولتك التقديرية اليوم</span><b class="gc">${fmt(units*me.commission+tp*TOTE_RATE)} <small>د.ع</small></b></div><div class="mute">تثبت عند التسليم</div>
+    <div class="goal"><div class="r1"><span>عمولتك التقديرية اليوم</span><b class="gc">${fmt(units*me.commission+ic)} <small>د.ع</small></b></div><div class="mute">تثبت عند التسليم</div>
     <div class="r1"><span>هدف الشهر</span><b>${mu} / ${tg} <small>(${pct}%)</small></b></div>
     <div class="bar"><i style="width:${pct}%"></i></div></div>
     <h2>خط سير اليوم (${DAYS[dow]})</h2>
@@ -205,10 +206,10 @@ function drawOrders(){
   const list=orders.filter(o=>inRange(o.created_at));
   const ok=list.filter(o=>o.status!=='canceled'), dl=list.filter(o=>o.status==='delivered');
   const du=dl.reduce((a,o)=>a+o.lona_qty+o.fayf_qty,0);
-  const dtp=dl.reduce((a,o)=>a+items.filter(i=>i.order_id===o.id&&isTote(i)).reduce((s,i)=>s+i.qty,0),0);
+  const ic=dl.reduce((a,o)=>a+extraComm(o),0);
   $('osum').innerHTML=`<div class="cards"><div class="sc hero"><small>المبيعات</small><b class="cur">${fmt(ok.reduce((a,o)=>a+o.total,0))}</b></div>
     <div class="sc"><small>الطلبات</small><b>${ok.length}</b></div>
-    <div class="sc"><small>عمولة مسلّمة</small><b>${fmt(du*me.commission+dtp*TOTE_RATE)}</b></div></div>`;
+    <div class="sc"><small>عمولة مسلّمة</small><b>${fmt(du*me.commission+ic)}</b></div></div>`;
   $('olist').innerHTML=list.length?list.map(o=>{
     const it=itemsText(items.filter(i=>i.order_id===o.id));
     return `<div class="oc ${o.status}"><div class="r1"><div><b class="nm">${esc(o.shop_name)}</b><span class="mute">#${o.id} · ${stamp(o.created_at)}</span></div><span class="tag s-${o.status}">${LBL[o.status]}</span></div>
@@ -220,7 +221,7 @@ function drawOrders(){
 function openOrder(id){
   cur=shops.find(s=>s.id===id); if(!cur) return;
   Object.keys(qty).forEach(k=>qty[k]=0); $('onote').value=''; $('oerr').textContent=''; $('osname').textContent=cur.shop_name;
-  $('oprods').innerHTML=prods.map(p=>`<div class="pr"><div><b>${esc(p.name)}</b><div class="mute">${fmt(p.price)} ${p.unit?'للقطعة':'للحزمة'}</div></div>
+  $('oprods').innerHTML=prods.filter(p=>p.active!==false).map(p=>`<div class="pr"><div><b>${esc(p.name)}</b><div class="mute">${fmt(p.price)} ${p.unit?'للقطعة':'للحزمة'}</div></div>
     <div class="step"><button data-d="-1" data-p="${p.id}" aria-label="نقص ${esc(p.name)}">−</button><input id="q_${p.id}" value="0" inputmode="numeric" aria-label="كمية ${esc(p.name)}"><button data-d="1" data-p="${p.id}" aria-label="زيادة ${esc(p.name)}">+</button></div></div>`).join('');
   calc(); showSheet('osheet');
 }

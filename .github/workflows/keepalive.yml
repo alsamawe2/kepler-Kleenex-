@@ -1,0 +1,14 @@
+# يفحص القاعدة يومياً: يقلل احتمال إيقافها لقلة النشاط، وإذا ما ردت GitHub يرسل إيميل بالفشل
+name: Database check
+on:
+  schedule: [{cron: '17 4 * * *'}]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          url=$(sed -n "s/^const SUPABASE_URL = '\(.*\)';.*/\1/p" app.js); key=$(sed -n "s/^const SUPABASE_KEY = '\([^']*\)'.*/\1/p" app.js)
+          curl -fsS --retry 3 --retry-delay 20 --retry-all-errors -o /dev/null -H "apikey: $key" -H 'Content-Type: application/json' -d '{"p_phone":"07000000000"}' "$url/rest/v1/rpc/get_customer"

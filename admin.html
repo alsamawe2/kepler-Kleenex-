@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="إدارة كيبلر">
 <title>إدارة كيبلر للتجارة العامة</title>
 <link rel="preload" href="fonts/readex-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=34">
+<link rel="stylesheet" href="app.css?v=35">
 <style>
 body{padding-bottom:40px}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px}
@@ -142,7 +142,7 @@ a.btn{display:inline-flex;align-items:center;color:var(--ink)}
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="app.js?v=34"></script>
+<script src="app.js?v=35"></script>
 <script>
 const money=v=>parseInt(digits(v).replace(/\D/g,''),10); // يقبل 45,000 و٤٥٠٠٠
 const S = session('kk_sess',()=>{ $('app').hidden=true; $('login').hidden=false; });
@@ -420,7 +420,8 @@ function drawHome(){
   $('alerts').innerHTML=(lowS.length?`<button class="al" data-go="stock"><span>مخزون منخفض: ${lowS.map(s=>esc(s.name)).join('، ')}</span><b>${lowS.length}</b></button>`:'')+(pendN?`<button class="al" data-go="reps"><span>مندوبين بانتظار موافقتك</span><b>${pendN}</b></button>`:'')+(nNew?`<button class="al" data-go="orders"><span>طلبات جديدة بانتظار التسليم</span><b>${nNew}</b></button>`:'')
     +(debts?`<button class="al" data-go="fin"><span>ديون على المحلات</span><b>${fmt(debts)}</b></button>`:'')
     +(stale?`<button class="al" data-go="shops"><span>محلات راكدة (ما طلبت من 14 يوم)</span><b>${stale}</b></button>`:'')
-    +(D.orders.length&&Date.now()-bkAt()>7*864e5?'<button class="al" data-go="fin"><span>نزّل نسخة احتياطية، مرّ أسبوع أو أكثر</span></button>':'');
+    +(D.orders.length&&Date.now()-bkAt()>7*864e5?'<button class="al" data-go="fin"><span>نزّل نسخة احتياطية، مرّ أسبوع أو أكثر</span></button>':'')
+    +('Notification' in window&&Notification.permission==='granted'?'':'<button class="al" data-push="1"><span>فعّل إشعارات الطلبات على هذا الجهاز</span></button>');
 }
 [...$('tabs').children].forEach(b=>{ b.textContent=TITLES[b.dataset.t]; b.dataset.go=b.dataset.t; });
 let tabBack=null;
@@ -433,7 +434,18 @@ function switchTab(t,pop){
   $('p_home').hidden=t!=='home'; $('tabs').hidden=t==='home'; const on=$('tabs').querySelector('.on'); if(on) on.scrollIntoView({block:'nearest',inline:'center'}); $('back').hidden=t==='home'; $('ttl').textContent=TITLES[t]; window.scrollTo(0,0); draw(); }
 $('back').onclick=()=>switchTab('home');
 window.kkPull=load;
-document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g) switchTab(g.dataset.go); });
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g) switchTab(g.dataset.go); if(e.target.closest('[data-push]')) enablePush(); });
+const unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function enablePush(){
+  try{
+    if(!('PushManager' in window)) throw 0;
+    if(await Notification.requestPermission()!=='granted') return toast('لازم تسمح الإشعارات من إعدادات المتصفح',true);
+    const k=await (await fetch(SUPABASE_URL+'/functions/v1/push')).json(), reg=await navigator.serviceWorker.ready;
+    const j=(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb(k.key)})).toJSON();
+    await S.api('/rest/v1/push_subs',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth})});
+    toast('تم تفعيل الإشعارات على هذا الجهاز'); draw();
+  }catch(e){ toast('ما تفعّلت الإشعارات، جرب مرة ثانية',true); }
+}
 $('chips').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; filt=b.dataset.f; lim=100; drawOrders(); };
 $('more').onclick=()=>{ lim+=100; drawOrders(); };
 function printOrder(o){

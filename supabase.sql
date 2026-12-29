@@ -248,6 +248,37 @@ grant execute on function public.is_admin(), public.my_rep(), public.rep_place_o
 grant execute on function public.place_order(text,text,text,text,text,int,int,text,jsonb), public.place_order_v2(jsonb,jsonb),
   public.catalog(), public.get_customer(text), public.login_email(text) to anon, authenticated;
 
+-- ===== إشعارات الطلبات على جهاز الإدارة (Web Push) =====
+-- المفاتيح تنولد داخل دالة push أول مرة. الجدول بدون policies، فما يقراه إلا السيرفر
+create extension if not exists pg_net with schema extensions;
+create table if not exists public.push_subs (endpoint text primary key, p256dh text not null, auth text not null, created_at timestamptz not null default now());
+create table if not exists public.push_keys (id int primary key default 1 check (id = 1), public_key text, private_key text, secret text not null default gen_random_uuid()::text);
+insert into public.push_keys (id) values (1) on conflict do nothing;
+alter table public.push_keys enable row level security;
+revoke all on public.push_keys from anon, authenticated;
+alter table public.push_subs enable row level security;
+drop policy if exists admin_all on public.push_subs;
+create policy admin_all on public.push_subs for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+grant select, insert, update, delete on public.push_subs to authenticated;
+
+create or replace function public.notify_push() returns trigger language plpgsql security definer set search_path = '' as $$
+declare s text;
+begin
+  select secret into s from public.push_keys where id = 1;
+  perform net.http_post(url := 'https://tfcbluygxnoatulvaivq.supabase.co/functions/v1/push',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-kk-secret', s),
+    body := jsonb_build_object('id', new.id));
+  return null;
+exception when others then raise warning 'notify_push: %', sqlerrm; return null;
+end $$;
+drop trigger if exists kk_push on public.orders;
+create trigger kk_push after insert on public.orders for each row execute function public.notify_push();
+
+-- تيليجرام انتهى: نشيل الـ trigger القديم وجدول التوكن
+drop trigger if exists orders_notify on public.orders;
+drop function if exists public.notify_order();
+drop table if exists public.private_config;
+
 -- حساب الإدارة ينعرف ببصمة الإيميل (نفس ADMINS بـ index.html)
 insert into public.admins select lower(email) from auth.users
   where encode(sha256(convert_to(lower(email), 'UTF8')), 'hex') = '83f990be05d9376b663010baee6f658cd5ddd91243d346f785f827971a311a93' on conflict do nothing;
